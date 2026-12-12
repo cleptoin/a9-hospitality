@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7a1f2b">
+<title>Hospitality Desk · Ujjwal &amp; Khushbu Wedding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf7f2; --card:#ffffff; --ink:#1f1a17; --muted:#7b726a; --line:#e8e0d4;
+  --maroon:#7a1f2b; --maroon-2:#5e1520; --gold:#b08d57; --gold-soft:#f3ead9;
+  --green:#2f7d4f; --green-soft:#e3f2e8; --amber:#a86a12; --amber-soft:#fbefd9;
+  --bride:#b23a55; --bride-soft:#fbe9ec; --groom:#2c5d9e; --groom-soft:#e6eef9;
+  --team:#4d7a3a; --team-soft:#edf5e9;
+  --radius:14px; --shadow:0 1px 2px rgba(31,26,23,.06),0 4px 14px rgba(31,26,23,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+#print-root{display:none}
+
+/* ---------- PIN screen ---------- */
+.lock{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(120% 80% at 50% 0%,#8d2a38 0%,var(--maroon) 45%,var(--maroon-2) 100%)}
+.lock-card{width:100%;max-width:380px;background:var(--paper);border-radius:20px;padding:32px 26px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.brand-mark{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.brand-mark b{font-family:"Cormorant Garamond",serif;font-size:30px;letter-spacing:.18em;color:var(--maroon);line-height:1}
+.brand-mark span{font-size:10px;letter-spacing:.32em;color:var(--gold);font-weight:600}
+.rule{width:56px;height:2px;background:var(--gold);margin:18px auto}
+.lock h1{font-family:"Cormorant Garamond",serif;font-size:28px;margin:0 0 4px;color:var(--ink)}
+.lock p{margin:0;color:var(--muted);font-size:13.5px}
+.pin-input{margin:22px auto 6px;width:100%;max-width:220px;text-align:center;font-size:28px;letter-spacing:.5em;padding:12px 10px 12px 22px;
+  border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.pin-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:11px 18px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--maroon);color:#fff}
+.btn-primary:hover{background:var(--maroon-2)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--gold)}
+.btn-block{width:100%;max-width:220px;margin-top:12px;padding:13px}
+.btn[disabled]{opacity:.6;cursor:default}
+.err{color:#b3261e;font-size:13.5px;min-height:20px;margin-top:10px}
+
+/* ---------- App chrome ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(250,247,242,.94);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.topbar h2{font-family:"Cormorant Garamond",serif;font-size:23px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.icon-btn svg{width:20px;height:20px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.live.stale i{background:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.live.err i{background:#b3261e;box-shadow:0 0 0 3px #f8dcda}
+@media(max-width:600px){.topbar .live span{display:none}.topbar .live{padding:0 4px}}
+.banner{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--amber-soft);color:#6b4408;font-size:13.5px}
+
+/* ---------- Home ---------- */
+.hero{padding:30px 0 8px;text-align:center}
+.hero .eyebrow{font-size:11px;letter-spacing:.3em;color:var(--gold);font-weight:700}
+.hero h1{font-family:"Cormorant Garamond",serif;font-size:40px;line-height:1.05;margin:10px 0 6px;color:var(--maroon)}
+.hero p{margin:0;color:var(--muted)}
+.hero .live{margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+@media(min-width:860px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:left;cursor:pointer;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;min-height:150px;transition:transform .12s,border-color .12s}
+.tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+.tile .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--maroon)}
+.tile .ic svg{width:24px;height:24px}
+.tile b{font-size:17px;display:block}
+.tile small{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.home-foot{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:4px 0 36px}
+
+/* ---------- Filters ---------- */
+.controls{padding:14px 0 6px;display:flex;flex-direction:column;gap:10px}
+.search{position:relative}
+.search input{width:100%;padding:12px 14px 12px 42px;border:1px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap;font-weight:500}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.row-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row-ctl select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 10px 9px}
+.stat b{font-size:19px;display:block;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.count{font-size:13px;color:var(--muted);margin:10px 2px}
+
+/* ---------- Room cards ---------- */
+.cards{display:grid;grid-template-columns:1fr;gap:12px;padding-bottom:40px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1120px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card-head{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 10px}
+.room-no{min-width:58px;height:52px;padding:0 8px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--gold-soft);color:var(--maroon)}
+.room-no b{font-size:20px;line-height:1}
+.room-no small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px;color:var(--muted)}
+.card-title{flex:1;min-width:0}
+.card-title .fam{font-weight:600;font-size:15px;white-space:pre-line}
+.card-title .fam.empty{color:var(--muted);font-weight:500;font-style:italic}
+.meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+.tag.bride{background:var(--bride-soft);color:var(--bride)}
+.tag.groom{background:var(--groom-soft);color:var(--groom)}
+.tag.team{background:var(--team-soft);color:var(--team)}
+.tag.none{background:#f1ede7;color:var(--muted)}
+.ci{flex:none;font-size:11.5px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.ci.yes{background:var(--green-soft);color:var(--green)}
+.ci.no{background:#f1ede7;color:var(--muted)}
+.card-body{padding:0 14px 12px;display:flex;flex-direction:column;gap:10px}
+.members{font-size:13px;color:#4a423c}
+.members b{font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px}
+.phones{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 11px;font-size:13.5px}
+.ph+.ph{border-top:1px solid var(--line)}
+.ph .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.ph a{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none;text-decoration:none}
+.ph a svg{width:17px;height:17px}
+.ph a.call{background:var(--green-soft);color:var(--green)}
+.ph a.wa{background:#e2f6ea;color:#1b8a4b}
+.kv{display:flex;gap:8px;font-size:13px}
+.kv span{color:var(--muted);min-width:76px}
+.kv b{font-weight:600}
+.ticks{display:flex;flex-wrap:wrap;gap:6px}
+.tick{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:#fff;display:inline-flex;align-items:center;gap:5px}
+.tick::before{content:"";width:7px;height:7px;border-radius:50%;background:#d6cfc5}
+.tick.done{background:var(--green-soft);border-color:#c5e3cf;color:var(--green)}
+.tick.done::before{background:var(--green)}
+.tick em{font-style:normal;opacity:.8}
+.grp-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+details.calls summary{cursor:pointer;font-size:12.5px;color:var(--maroon);font-weight:600;list-style:none;padding:2px 0}
+details.calls summary::-webkit-details-marker{display:none}
+details.calls summary::after{content:" ▾"}
+details.calls[open] summary::after{content:" ▴"}
+details.calls .ticks{margin:6px 0 8px}
+.remarks{font-size:13px;background:var(--gold-soft);border-radius:9px;padding:8px 10px;white-space:pre-line}
+.empty-state{text-align:center;color:var(--muted);padding:50px 16px}
+
+/* ---------- Contact lists ---------- */
+.group{margin:18px 0 6px}
+.group h3{font-family:"Cormorant Garamond",serif;font-size:21px;margin:0 0 8px;color:var(--maroon);display:flex;align-items:baseline;gap:8px}
+.group h3 small{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);font-weight:500}
+.plist{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.person{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+.person+.person{border-top:1px solid var(--line)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--gold-soft);color:var(--maroon);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.person .who{flex:1;min-width:0}
+.person .who b{display:block;font-weight:600}
+.person .who small{display:block;color:var(--muted);font-size:12.5px}
+.person .acts{display:flex;gap:6px}
+.person .acts a{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.person .acts a svg{width:19px;height:19px}
+.person .acts a.call{background:var(--green-soft);color:var(--green)}
+.person .acts a.wa{background:#e2f6ea;color:#1b8a4b}
+
+/* ---------- Print dialog ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(31,26,23,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.modal-bg{align-items:center}}
+.modal{background:var(--paper);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:22px 20px 24px}
+@media(min-width:640px){.modal{border-radius:20px}}
+.modal h3{font-family:"Cormorant Garamond",serif;font-size:25px;margin:0 0 4px}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.opt-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+.radio-cards{display:grid;gap:8px}
+.radio-cards label{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.radio-cards label:has(input:checked){border-color:var(--maroon)}
+.radio-cards input{margin-top:3px;accent-color:var(--maroon)}
+.radio-cards b{display:block;font-size:14px}
+.radio-cards small{color:var(--muted);font-size:12.5px}
+.modal .acts{display:flex;gap:10px;margin-top:20px}
+.modal .acts .btn{flex:1}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px}
+.check input{accent-color:var(--maroon);width:17px;height:17px}
+
+/* ---------- Print ---------- */
+@media print{
+  html,body{background:#fff}
+  #app,.modal-bg{display:none!important}
+  #print-root{display:block}
+}
+.pr{font:8.6pt/1.35 Inter,Arial,sans-serif;color:#1f1a17}
+.pr-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #7a1f2b;padding-bottom:7px;margin-bottom:8px}
+.pr-brand b{font-family:"Cormorant Garamond",serif;font-size:19pt;letter-spacing:.16em;color:#7a1f2b;line-height:1;display:block}
+.pr-brand span{font-size:6.5pt;letter-spacing:.3em;color:#b08d57;font-weight:700}
+.pr-title{text-align:right}
+.pr-title h1{font-family:"Cormorant Garamond",serif;font-size:17pt;margin:0;color:#1f1a17}
+.pr-title div{font-size:8.5pt;color:#555}
+.pr-sub{display:flex;justify-content:space-between;gap:16px;font-size:8.5pt;margin:0 0 6px}
+.pr-sub b{color:#7a1f2b}
+.pr-sign{display:flex;gap:18px;font-size:8.3pt;margin:4px 0 10px;color:#333}
+.pr-sign span{flex:1;border-bottom:1px solid #999;padding-bottom:2px}
+.pr-note{font-size:7.6pt;color:#666;margin:0 0 8px}
+.pr-sec{font-family:"Cormorant Garamond",serif;font-size:13pt;font-weight:700;color:#7a1f2b;margin:10px 0 4px;break-after:avoid}
+.pr-sec small{font-family:Inter,Arial,sans-serif;font-size:7.8pt;color:#777;font-weight:500;margin-left:6px}
+.pr table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pr thead{display:table-header-group}
+.pr th{background:#7a1f2b;color:#fff;font-weight:600;font-size:7.4pt;text-transform:uppercase;letter-spacing:.03em;padding:4px 4px;border:0.6pt solid #7a1f2b;text-align:left;vertical-align:bottom}
+.pr th.grp{background:#b08d57;border-color:#b08d57;text-align:center}
+.pr th.tk{font-size:6.1pt;text-transform:none;letter-spacing:0;padding:3px 1px;overflow-wrap:anywhere;line-height:1.15}
+.pr th.c,.pr td.c{text-align:center}
+.pr td{border:0.6pt solid #cfc6b8;padding:4px 4px;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}
+.pr tr{break-inside:avoid}
+.pr tbody tr:nth-child(even) td{background:#faf7f2}
+.pr td.room{font-weight:700;font-size:9.5pt}
+.pr .ml{white-space:pre-line}
+.pr .muted{color:#888;font-style:italic}
+.pr .box{display:inline-block;width:9pt;height:9pt;border:0.8pt solid #888;border-radius:1.5pt;vertical-align:middle}
+.pr .ok{color:#2f7d4f;font-weight:700;font-size:10pt}
+.pr .okt{display:block;font-size:6.6pt;color:#2f7d4f}
+.pr .side{font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pr .side.bride{color:#b23a55}.pr .side.groom{color:#2c5d9e}.pr .side.team{color:#4d7a3a}
+.pr-foot-note{margin-top:10px;font-size:7.4pt;color:#777}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-root"></div>
+
+<script>
+/* =========================================================================
+   SETTINGS: paste your Apps Script Web App URL between the quotes below.
+   ========================================================================= */
+var CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbwiTwppVwkKTeAwfGgMLrxVp6Ezujrr4AZYZDkb_QF5pUH4yJ8jhOsrj9IoD3cxsQeVZw/exec',
+  REFRESH_SECONDS: 30,
+  company: 'A9 Era Events & Entertainments',
+  event: 'Ujjwal & Khushbu Wedding',
+  dates: '13 & 14 December 2026',
+  venue: 'Heaven Sppace Resort'
+};
+/* ========================================================================= */
+
+(function () {
+'use strict';
+
+var app = document.getElementById('app');
+var printRoot = document.getElementById('print-root');
+
+var S = {
+  pin: null, data: null, lastOk: null, lastErr: null, loading: false,
+  view: 'home',
+  f: { q: '', side: 'All', area: 'All', status: '' },
+  cq: '', openCalls: {}
+};
+
+/* ---------- small helpers ---------- */
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function norm(h) { return String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function store(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function fmtTime(d) {
+  return d ? d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+}
+function ago(d) {
+  if (!d) return '';
+  var s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+  if (s < 10) return 'just now';
+  if (s < 60) return s + 's ago';
+  var m = Math.round(s / 60);
+  return m < 60 ? m + ' min ago' : fmtTime(d);
+}
+function isDone(v) {
+  v = String(v == null ? '' : v).trim();
+  return !!v && !/^(false|no|n|0|-|–|pending|not done)$/i.test(v);
+}
+function doneNote(v) {
+  v = String(v == null ? '' : v).trim();
+  return /^(true|yes|y|done|ok|✓|✔)$/i.test(v) ? '' : v;
+}
+var PHONE_RE = /(\+?\d[\d\s-]{7,}\d)/;
+function telHref(p) {
+  var d = p.replace(/[^\d+]/g, '');
+  if (/^\d{10}$/.test(d)) d = '+91' + d;
+  return 'tel:' + d;
+}
+function waHref(p) {
+  var d = p.replace(/[^\d]/g, '');
+  if (d.length === 10) d = '91' + d;
+  return 'https://wa.me/' + d;
+}
+function parsePeople(text) {
+  var out = [];
+  String(text || '').split(/\n|;/).forEach(function (line) {
+    line = line.trim(); if (!line) return;
+    var m = line.match(PHONE_RE);
+    if (!m) { out.push({ name: line, phone: '' }); return; }
+    var name = line.replace(m[0], '').replace(/[\s\-–:,]+$/, '').replace(/^[\s\-–:,]+/, '').trim();
+    out.push({ name: name, phone: m[0].trim() });
+  });
+  return out;
+}
+function sideClass(s) {
+  s = String(s || '').toLowerCase();
+  if (s.indexOf('bride') === 0) return 'bride';
+  if (s.indexOf('groom') === 0) return 'groom';
+  if (s) return 'team';
+  return 'none';
+}
+function sideLabel(s) {
+  var c = sideClass(s);
+  return c === 'bride' ? 'Bride side' : c === 'groom' ? 'Groom side' : c === 'team' ? s : 'Unassigned';
+}
+
+var IC = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>',
+  guests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/></svg>',
+  porter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="12" height="12" rx="2"/><path d="M9 7V4h4v3"/><circle cx="8" cy="21" r="1"/><circle cx="14" cy="21" r="1"/><path d="M17 11h3"/></svg>',
+  buggy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h14"/><path d="M6 4l-1 9h14l-2-9"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>'
+};
+
+/* ---------- data access ---------- */
+function apiFetch(pin) {
+  if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('http') !== 0) {
+    return Promise.reject(new Error('The website is not connected to the sheet yet (API_URL is not set).'));
+  }
+  var url = CONFIG.API_URL + (CONFIG.API_URL.indexOf('?') < 0 ? '?' : '&') +
+    'pin=' + encodeURIComponent(pin) + '&t=' + Date.now();
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+  return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) {
+      if (!r.ok) throw new Error('The sheet did not respond (HTTP ' + r.status + ').');
+      return r.json();
+    })
+    .catch(function (e) {
+      if (e && e.name === 'AbortError') throw new Error('The sheet took too long to respond. Check the internet connection.');
+      if (e instanceof TypeError) throw new Error('Could not reach the sheet. Check the internet connection.');
+      throw e;
+    })
+    .finally(function () { clearTimeout(timer); });
+}
+
+function refresh(manual) {
+  if (!S.pin || S.loading) return Promise.resolve();
+  S.loading = true; updateLive();
+  return apiFetch(S.pin).then(function (res) {
+    if (!res || !res.ok) {
+      if (res && res.error === 'bad_pin') { logout('The PIN has changed. Please enter the new PIN.'); return; }
+      throw new Error((res && res.message) || 'The sheet returned an error.');
+    }
+    S.data = model(res); S.lastOk = new Date(); S.lastErr = null;
+    renderData();
+  }).catch(function (e) {
+    S.lastErr = e.message || String(e);
+    renderData();
+  }).finally(function () { S.loading = false; updateLive(); });
+}
+
+/* ---------- turn sheet tabs into usable objects ---------- */
+var CORE = {
+  side: 'side', category: 'category', room: 'room', occ: 'occupancy', eb: 'extrabed', rb: 'rentedbed',
+  fam: 'allottedto', mem: 'members', guests: 'guests', contacts: 'contacts', vehicle: 'vehicleno',
+  checked: 'checkedin', remarks: 'remarks'
+};
+function model(res) {
+  return {
+    serverTime: res.serverTime,
+    guests: guestModel(res.guests || { headers: [], rows: [] }),
+    team: peopleModel(res.team || {}, ['department', 'team']),
+    porters: peopleModel(res.porters || {}, ['areashift', 'area', 'shift']),
+    staff: peopleModel(res.staff || {}, ['role', 'department'])
+  };
+}
+function guestModel(t) {
+  var H = (t.headers || []).map(norm), idx = {}, ticks = [];
+  Object.keys(CORE).forEach(function (k) {
+    var i = H.indexOf(CORE[k]);
+    if (k === 'vehicle' && i < 0) i = H.indexOf('vehicle');
+    idx[k] = i;
+  });
+  var used = {}; Object.keys(idx).forEach(function (k) { if (idx[k] >= 0) used[idx[k]] = 1; });
+  (t.headers || []).forEach(function (h, i) {
+    if (used[i] || !String(h).trim()) return;
+    var raw = String(h).trim(), p = raw.indexOf(':');
+    ticks.push({ i: i, key: raw, group: p > 0 ? raw.slice(0, p).trim() : 'Room setup', label: p > 0 ? raw.slice(p + 1).trim() : raw });
+  });
+  function g(r, k) { return idx[k] >= 0 ? String(r[idx[k]] == null ? '' : r[idx[k]]).trim() : ''; }
+  var rooms = (t.rows || []).map(function (r, n) {
+    var tk = {};
+    ticks.forEach(function (c) { tk[c.key] = r[c.i]; });
+    var fam = g(r, 'fam');
+    return {
+      n: n, side: g(r, 'side'), category: g(r, 'category') || 'Rooms', room: g(r, 'room'), occ: g(r, 'occ'),
+      eb: g(r, 'eb'), rb: g(r, 'rb'), fam: fam, mem: g(r, 'mem'), guests: g(r, 'guests'),
+      contactsRaw: g(r, 'contacts'), people: parsePeople(g(r, 'contacts')), vehicle: g(r, 'vehicle'),
+      checkedRaw: g(r, 'checked'), checked: isDone(g(r, 'checked')), remarks: g(r, 'remarks'),
+      ticks: tk, allotted: !!fam
+    };
+  }).filter(function (x) { return x.room; });
+  var groups = [];
+  ticks.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); });
+  var areas = [];
+  rooms.forEach(function (x) { if (areas.indexOf(x.category) < 0) areas.push(x.category); });
+  var sides = [];
+  rooms.forEach(function (x) { if (x.side && sides.indexOf(x.side) < 0) sides.push(x.side); });
+  return { rooms: rooms, ticks: ticks, groups: groups, areas: areas, sides: sides, hasChecked: idx.checked >= 0 };
+}
+function peopleModel(t, groupKeys) {
+  var H = (t.headers || []).map(norm), gi = -1, ni = H.indexOf('name'), pis = [], others = [];
+  groupKeys.forEach(function (k) { if (gi < 0) gi = H.indexOf(k); });
+  H.forEach(function (h, i) {
+    if (/mobile|phone|contact|number/.test(h)) pis.push(i);
+    else if (i !== gi && i !== ni && h) others.push(i);
+  });
+  var items = (t.rows || []).map(function (r) {
+    var phones = [];
+    pis.forEach(function (i) { String(r[i] || '').split(/[\n,\/;]/).forEach(function (p) { p = p.trim(); if (p) phones.push(p); }); });
+    return {
+      group: gi >= 0 ? String(r[gi] || '').trim() : '',
+      name: ni >= 0 ? String(r[ni] || '').trim() : '',
+      phones: phones,
+      meta: others.map(function (i) { return [t.headers[i], String(r[i] || '').trim()]; }).filter(function (m) { return m[1]; })
+    };
+  }).filter(function (x) { return x.name || x.phones.length || x.group; });
+  return { items: items, groupHeader: gi >= 0 ? t.headers[gi] : '', missing: !!t.missing };
+}
+
+/* ---------- PIN screen ---------- */
+function renderLock(msg) {
+  S.view = 'lock';
+  app.innerHTML =
+    '<div class="lock"><form class="lock-card" id="pinForm" autocomplete="off">' +
+      '<div class="brand-mark"><b>A9 ERA</b><span>EVENTS &amp; ENTERTAINMENTS</span></div>' +
+      '<div class="rule"></div>' +
+      '<h1>Hospitality Desk</h1>' +
+      '<p>' + esc(CONFIG.event) + '<br>' + esc(CONFIG.dates) + ' · ' + esc(CONFIG.venue) + '</p>' +
+      '<input class="pin-input" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••" aria-label="Team PIN" autofocus>' +
+      '<div><button class="btn btn-primary btn-block" id="pinBtn" type="submit">Open</button></div>' +
+      '<div class="err" id="pinErr">' + esc(msg || '') + '</div>' +
+      '<p style="margin-top:6px;font-size:12px">For the event team only. Please don’t share this link outside the team.</p>' +
+    '</form></div>';
+  var form = document.getElementById('pinForm'), inp = document.getElementById('pin'),
+      btn = document.getElementById('pinBtn'), err = document.getElementById('pinErr');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = inp.value.trim();
+    if (!pin) { err.textContent = 'Enter the team PIN.'; return; }
+    btn.disabled = true; btn.textContent = 'Checking…'; err.textContent = '';
+    apiFetch(pin).then(function (res) {
+      if (!res || !res.ok) {
+        err.textContent = (res && res.message) || 'Could not open. Try again.';
+        btn.disabled = false; btn.textContent = 'Open'; inp.select(); return;
+      }
+      S.pin = pin; store('a9pin', pin);
+      S.data = model(res); S.lastOk = new Date(); S.lastErr = null;
+      route();
+    }).catch(function (e2) {
+      err.textContent = e2.message || 'Could not open. Try again.';
+      btn.disabled = false; btn.textContent = 'Open';
+    });
+  });
+}
+function logout(msg) {
+  S.pin = null; S.data = null; store('a9pin', null);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  renderLock(msg);
+}
+
+/* ---------- shared chrome ---------- */
+function liveHtml() {
+  var cls = S.lastErr ? (S.lastOk && Date.now() - S.lastOk < 180000 ? 'stale' : 'err') : '';
+  var txt = S.loading && !S.lastOk ? 'Loading…' :
+    S.lastErr ? 'Offline · last update ' + (S.lastOk ? ago(S.lastOk) : 'never') :
+    'Live · updated ' + ago(S.lastOk);
+  return '<span class="live ' + cls + '" id="live"><i></i><span>' + esc(txt) + '</span></span>';
+}
+function updateLive() {
+  var el = document.getElementById('live');
+  if (el) el.outerHTML = liveHtml();
+  var b = document.getElementById('errBanner');
+  if (b) {
+    if (S.lastErr) { b.classList.remove('hidden'); b.textContent = S.lastErr + ' Showing the last data received' + (S.lastOk ? ' (' + fmtTime(S.lastOk) + ').' : '.'); }
+    else b.classList.add('hidden');
+  }
+}
+function topbar(title, withPrint) {
+  return '<div class="topbar"><div class="wrap">' +
+    '<button class="icon-btn" data-go="home" aria-label="Back to home">' + IC.back + '</button>' +
+    '<h2>' + esc(title) + '</h2>' + liveHtml() +
+    (withPrint ? '<button class="btn btn-primary" id="printBtn" style="padding:9px 14px">' + IC.print.replace('<svg', '<svg width="17" height="17"') + '<span>Print</span></button>' : '') +
+    '</div></div>';
+}
+function bindGo(root) {
+  (root || app).querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function () { go(el.getAttribute('data-go')); });
+  });
+}
+function go(v) { if (v === 'home') location.hash = ''; else location.hash = v; }
+
+/* ---------- home ---------- */
+function renderHome() {
+  var d = S.data, gm = d.guests, rooms = gm.rooms;
+  var allotted = rooms.filter(function (r) { return r.allotted; });
+  var checked = allotted.filter(function (r) { return r.checked; }).length;
+  function n(list, word) { var c = list.items.length; return c ? c + ' ' + word + (c === 1 ? '' : 's') : 'No numbers added yet'; }
+  app.innerHTML =
+    '<div class="wrap">' +
+    '<div class="hero">' +
+      '<div class="eyebrow">A9 ERA · HOSPITALITY DESK</div>' +
+      '<h1>' + esc(CONFIG.event) + '</h1>' +
+      '<p>' + esc(CONFIG.dates) + ' · ' + esc(CONFIG.venue) + '</p>' +
+      liveHtml() +
+      '<div class="banner hidden" id="errBanner"></div>' +
+    '</div>' +
+    '<div class="tiles">' +
+      tile('guests', IC.guests, 'Guest List', allotted.length + ' of ' + rooms.length + ' rooms allotted' + (gm.hasChecked ? ' · ' + checked + ' checked in' : '')) +
+      tile('team', IC.team, 'Event Team', n(d.team, 'contact')) +
+      tile('porters', IC.porter, 'Porters', n(d.porters, 'contact')) +
+      tile('staff', IC.buggy, 'Hotel Staff', n(d.staff, 'contact') + ' · buggy & desk') +
+    '</div>' +
+    '<div class="home-foot">' +
+      '<button class="btn btn-ghost" id="refBtn">' + IC.refresh.replace('<svg', '<svg width="16" height="16"') + 'Refresh now</button>' +
+      '<button class="btn btn-ghost" id="lockBtn">' + IC.lock.replace('<svg', '<svg width="16" height="16"') + 'Lock</button>' +
+    '</div></div>';
+  bindGo();
+  document.getElementById('refBtn').onclick = function () { refresh(true); };
+  document.getElementById('lockBtn').onclick = function () { logout(''); };
+  updateLive();
+}
+function tile(v, icon, title, sub) {
+  return '<button class="tile" data-go="' + v + '"><span class="ic">' + icon + '</span><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
+}
+
+/* ---------- guest list ---------- */
+function renderGuestsShell() {
+  var gm = S.data.guests;
+  var statusOpts = '<option value="">All rooms</option>' +
+    (gm.hasChecked ? '<option value="nci">Not checked in</option><option value="ci">Checked in</option>' : '') +
+    gm.ticks.filter(function (t) { return t.group === 'Room setup'; }).map(function (t) {
+      return '<option value="p:' + esc(t.key) + '">' + esc(t.label) + ' pending</option>';
+    }).join('') +
+    '<option value="na">Not allotted yet</option>';
+  app.innerHTML = topbar('Guest List', true) +
+    '<div class="wrap">' +
+    '<div class="banner hidden" id="errBanner"></div>' +
+    '<div class="controls">' +
+      '<label class="search">' + IC.search + '<input id="q" type="search" placeholder="Search name, room, phone or vehicle no." value="' + esc(S.f.q) + '" autocomplete="off"></label>' +
+      '<div class="chips" id="sideChips"></div>' +
+      '<div class="chips" id="areaChips"></div>' +
+      '<div class="row-ctl"><select id="status" aria-label="Status filter">' + statusOpts + '</select></div>' +
+    '</div>' +
+    '<div class="stats" id="stats"></div>' +
+    '<div class="count" id="count"></div>' +
+    '<div class="cards" id="cards"></div>' +
+    '</div>';
+  bindGo();
+  var q = document.getElementById('q');
+  q.addEventListener('input', function () { S.f.q = q.value; renderGuestList(); });
+  var st = document.getElementById('status');
+  st.value = S.f.status; if (st.value !== S.f.status) { S.f.status = ''; st.value = ''; }
+  st.addEventListener('change', function () { S.f.status = st.value; renderGuestList(); });
+  document.getElementById('printBtn').onclick = openGuestPrint;
+  renderGuestList();
+  updateLive();
+}
+function chipsHtml(list, cur, attr) {
+  return list.map(function (v) {
+    return '<button class="chip' + (v.value === cur ? ' on' : '') + '" ' + attr + '="' + esc(v.value) + '">' + esc(v.label) + '</button>';
+  }).join('');
+}
+function filteredRooms() {
+  var gm = S.data.guests, f = S.f, q = f.q.trim().toLowerCase(), qd = q.replace(/[^\d]/g, '');
+  return gm.rooms.filter(function (r) {
+    if (f.side !== 'All' && r.side !== f.side) return false;
+    if (f.area !== 'All' && r.category !== f.area) return false;
+    if (f.status === 'nci' && (!r.allotted || r.checked)) return false;
+    if (f.status === 'ci' && !r.checked) return false;
+    if (f.status === 'na' && r.allotted) return false;
+    if (f.status.indexOf('p:') === 0 && (!r.allotted || isDone(r.ticks[f.status.slice(2)]))) return false;
+    if (q) {
+      var hay = [r.room, r.fam, r.mem, r.contactsRaw, r.vehicle, r.remarks, r.side, r.category].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) {
+        if (!(qd.length >= 4 && (r.contactsRaw + ' ' + r.vehicle).replace(/[^\d]/g, '').indexOf(qd) >= 0)) {
+          var vq = q.replace(/[\s-]/g, ''), vv = r.vehicle.toLowerCase().replace(/[\s-]/g, '');
+          if (!(vq.length >= 3 && vv.indexOf(vq) >= 0)) return false;
+        }
+      }
+    }
+    return true;
+  });
+}
+function renderGuestList() {
+  if (S.view !== 'guests' || !document.getElementById('cards')) return;
+  var gm = S.data.guests;
+  var sides = [{ value: 'All', label: 'All sides' }].concat(gm.sides.map(function (s) { return { value: s, label: sideLabel(s) }; }));
+  var areas = [{ value: 'All', label: 'All areas' }].concat(gm.areas.map(function (a) { return { value: a, label: a }; }));
+  if (gm.sides.indexOf(S.f.side) < 0) S.f.side = 'All';
+  if (gm.areas.indexOf(S.f.area) < 0) S.f.area = 'All';
+  var sc = document.getElementById('sideChips'), ac = document.getElementById('areaChips');
+  sc.innerHTML = chipsHtml(sides, S.f.side, 'data-side');
+  ac.innerHTML = chipsHtml(areas, S.f.area, 'data-area');
+  sc.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { S.f.side = b.getAttribute('data-side'); renderGuestList(); }; });
+  ac.querySelectorAll('[data-area]').forEach(function (b) { b.onclick = function () { S.f.area = b.getAttribute('data-area'); renderGuestList(); }; });
+
+  // stats for the current side/area (ignoring search and status)
+  var scope = gm.rooms.filter(function (r) {
+    return r.allotted && (S.f.side === 'All' || r.side === S.f.side) && (S.f.area === 'All' || r.category === S.f.area);
+  });
+  var statDefs = [];
+  if (gm.hasChecked) statDefs.push(['Checked in', function (r) { return r.checked; }]);
+  ['Hamper', 'Water Bottle', 'Keys'].forEach(function (k) {
+    var t = gm.ticks.filter(function (x) { return norm(x.key) === norm(k); })[0];
+    if (t && statDefs.length < 4) statDefs.push([t.label, function (r) { return isDone(r.ticks[t.key]); }]);
+  });
+  var html = '<div class="stat"><b>' + scope.length + '</b><span>Rooms allotted</span></div>';
+  statDefs.slice(0, 3).forEach(function (sd) {
+    var c = scope.filter(sd[1]).length, pct = scope.length ? Math.round(c * 100 / scope.length) : 0;
+    html += '<div class="stat"><b>' + c + '<span style="font-size:12px;color:var(--muted);font-weight:500"> / ' + scope.length + '</span></b><span>' + esc(sd[0]) + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  });
+  document.getElementById('stats').innerHTML = html;
+
+  var list = filteredRooms();
+  document.getElementById('count').textContent = list.length + ' room' + (list.length === 1 ? '' : 's') + ' shown';
+  document.getElementById('cards').innerHTML = list.length ? list.map(cardHtml).join('') :
+    '<div class="empty-state">No rooms match. Clear the search or change the filters.</div>';
+  document.querySelectorAll('details.calls').forEach(function (d) {
+    d.addEventListener('toggle', function () { S.openCalls[d.getAttribute('data-room')] = d.open; });
+  });
+}
+function cardHtml(r) {
+  var gm = S.data.guests, sc = sideClass(r.side);
+  var occ = [];
+  if (r.occ) occ.push('Occupancy ' + r.occ);
+  if (r.eb) occ.push(r.eb + ' extra bed');
+  if (r.rb) occ.push(r.rb + ' rented bed');
+  if (r.guests) occ.push(r.guests + ' guests');
+  var h = '<article class="card"><div class="card-head">' +
+    '<div class="room-no"><b>' + esc(r.room) + '</b><small>' + esc(r.category.replace(/ \d+$/, '')) + '</small></div>' +
+    '<div class="card-title">' +
+      '<div class="fam' + (r.allotted ? '' : ' empty') + '">' + esc(r.allotted ? r.fam : 'Not allotted yet') + '</div>' +
+      '<div class="meta"><span class="tag ' + sc + '">' + esc(sideLabel(r.side)) + '</span> ' + esc(r.category) + (occ.length ? ' · ' + esc(occ.join(' · ')) : '') + '</div>' +
+    '</div>' +
+    (gm.hasChecked && r.allotted ? '<span class="ci ' + (r.checked ? 'yes' : 'no') + '">' + (r.checked ? '✓ Checked in' : 'Not checked in') + '</span>' : '') +
+    '</div><div class="card-body">';
+  if (r.checked && doneNote(r.checkedRaw)) h += '<div class="kv"><span>Check-in</span><b>' + esc(doneNote(r.checkedRaw)) + '</b></div>';
+  if (r.mem) h += '<div class="members"><b>Members</b>' + esc(r.mem) + '</div>';
+  if (r.people.length) {
+    h += '<div class="phones">' + r.people.map(function (p) {
+      return '<div class="ph"><span class="nm">' + esc(p.name || '—') + '</span>' +
+        (p.phone ? '<span class="num">' + esc(p.phone) + '</span>' +
+          '<a class="call" href="' + esc(telHref(p.phone)) + '" aria-label="Call ' + esc(p.name) + '">' + IC.call + '</a>' +
+          '<a class="wa" href="' + esc(waHref(p.phone)) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(p.name) + '">' + IC.wa + '</a>' : '') +
+        '</div>';
+    }).join('') + '</div>';
+  }
+  if (r.allotted || r.vehicle) h += '<div class="kv"><span>Vehicle no.</span><b>' + (r.vehicle ? esc(r.vehicle) : '<span style="color:var(--muted);font-weight:400">—</span>') + '</b></div>';
+  if (r.allotted) {
+    gm.groups.forEach(function (g) {
+      var ts = gm.ticks.filter(function (t) { return t.group === g; });
+      var chips = '<div class="ticks">' + ts.map(function (t) {
+        var v = r.ticks[t.key], d = isDone(v), note = d ? doneNote(v) : '';
+        return '<span class="tick' + (d ? ' done' : '') + '">' + esc(t.label) + (note ? ' <em>' + esc(note) + '</em>' : '') + '</span>';
+      }).join('') + '</div>';
+      if (g === 'Room setup') h += '<div><div class="grp-label">Room setup</div>' + chips + '</div>';
+      else {
+        var done = ts.filter(function (t) { return isDone(r.ticks[t.key]); }).length;
+        var key = r.room + '|' + g;
+        h += '<details class="calls" data-room="' + esc(key) + '"' + (S.openCalls[key] ? ' open' : '') + '><summary>' + esc(g) + ' calls · ' + done + '/' + ts.length + ' done</summary>' + chips + '</details>';
+      }
+    });
+  }
+  if (r.remarks) h += '<div class="remarks">' + esc(r.remarks) + '</div>';
+  return h + '</div></article>';
+}
+
+/* ---------- contact lists ---------- */
+var LISTS = {
+  team:    { key: 'team',    title: 'Event Team',  tab: 'Event Team',  ungrouped: 'Team' },
+  porters: { key: 'porters', title: 'Porters',     tab: 'Porters',     ungrouped: 'Porters' },
+  staff:   { key: 'staff',   title: 'Hotel Staff', tab: 'Hotel Staff', ungrouped: 'Hotel staff' }
+};
+function renderPeopleShell(v) {
+  var L = LISTS[v];
+  app.innerHTML = topbar(L.title, true) +
+    '<div class="wrap"><div class="banner hidden" id="errBanner"></div>' +
+    '<div class="controls"><label class="search">' + IC.search + '<input id="cq" type="search" placeholder="Search name, department or number" value="' + esc(S.cq) + '" autocomplete="off"></label></div>' +
+    '<div id="plist" style="padding-bottom:40px"></div></div>';
+  bindGo();
+  var q = document.getElementById('cq');
+  q.addEventListener('input', function () { S.cq = q.value; renderPeopleList(); });
+  document.getElementById('printBtn').onclick = function () { printPeople(v); };
+  renderPeopleList(); updateLive();
+}
+function groupPeople(items, fallback) {
+  var order = [], map = {};
+  items.forEach(function (p) {
+    var g = p.group || fallback;
+    if (!map[g]) { map[g] = []; order.push(g); }
+    map[g].push(p);
+  });
+  return order.map(function (g) { return { name: g, items: map[g] }; });
+}
+function renderPeopleList() {
+  var el = document.getElementById('plist'); if (!el) return;
+  var L = LISTS[S.view], m = S.data[L.key], q = S.cq.trim().toLowerCase(), qd = q.replace(/[^\d]/g, '');
+  var items = m.items.filter(function (p) {
+    if (!q) return true;
+    var hay = [p.name, p.group, p.phones.join(' '), p.meta.map(function (x) { return x[1]; }).join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0 || (qd.length >= 4 && p.phones.join('').replace(/[^\d]/g, '').indexOf(qd) >= 0);
+  });
+  if (m.missing) { el.innerHTML = '<div class="empty-state">The sheet has no tab called “' + esc(L.tab) + '”.</div>'; return; }
+  if (!m.items.length) { el.innerHTML = '<div class="empty-state">No numbers added yet.<br>Add them in the “' + esc(L.tab) + '” tab of the sheet and they will show here within a minute.</div>'; return; }
+  if (!items.length) { el.innerHTML = '<div class="empty-state">Nobody matches that search.</div>'; return; }
+  el.innerHTML = groupPeople(items, L.ungrouped).map(function (g) {
+    return '<section class="group"><h3>' + esc(g.name) + '<small>' + g.items.length + '</small></h3><div class="plist">' +
+      g.items.map(function (p) {
+        var ini = (p.name || g.name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+        var sub = p.phones.join(' · ');
+        if (p.meta.length) sub += (sub ? ' · ' : '') + p.meta.map(function (x) { return x[1]; }).join(' · ');
+        var first = p.phones[0];
+        return '<div class="person"><span class="avatar">' + esc(ini) + '</span><div class="who"><b>' + esc(p.name || '—') + '</b><small>' + esc(sub) + '</small></div>' +
+          (first ? '<div class="acts"><a class="call" href="' + esc(telHref(first)) + '" aria-label="Call">' + IC.call + '</a><a class="wa" href="' + esc(waHref(first)) + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + IC.wa + '</a></div>' : '') +
+          '</div>';
+      }).join('') + '</div></section>';
+  }).join('');
+}
+
+/* ---------- printing ---------- */
+function setPage(orientation, footer) {
+  var st = document.getElementById('pageStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+  var f = String(footer).replace(/["\\]/g, '');
+  st.textContent = '@page{size:A4 ' + orientation + ';margin:11mm 9mm 13mm 9mm;' +
+    '@bottom-left{content:"' + f + '";font:7pt Inter,Arial,sans-serif;color:#888}' +
+    '@bottom-right{content:"Page " counter(page) " of " counter(pages);font:7pt Inter,Arial,sans-serif;color:#888}}';
+}
+function doPrint(html, orientation) {
+  setPage(orientation, CONFIG.company + ' · ' + CONFIG.event + ' · ' + CONFIG.venue);
+  printRoot.innerHTML = html;
+  var cleanup = function () { printRoot.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
+  window.addEventListener('afterprint', cleanup);
+  var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  fonts.then(function () { setTimeout(function () { window.print(); }, 60); });
+}
+function prHeader(title, sub) {
+  return '<div class="pr-head"><div class="pr-brand"><b>A9 ERA</b><span>EVENTS &amp; ENTERTAINMENTS</span></div>' +
+    '<div class="pr-title"><h1>' + esc(title) + '</h1><div>' + esc(CONFIG.event) + ' · ' + esc(CONFIG.dates) + ' · ' + esc(CONFIG.venue) + '</div></div></div>' +
+    (sub || '');
+}
+function asOf() { return 'Data as of ' + fmtTime(S.lastOk || new Date()) + ' · printed ' + fmtTime(new Date()); }
+function tickCell(v) {
+  if (!isDone(v)) return '<td class="c"><span class="box"></span></td>';
+  var n = doneNote(v);
+  return '<td class="c"><span class="ok">✓</span>' + (n ? '<span class="okt">' + esc(n) + '</span>' : '') + '</td>';
+}
+function sectionsOf(rooms) {
+  var order = [], map = {};
+  rooms.forEach(function (r) { if (!map[r.category]) { map[r.category] = []; order.push(r.category); } map[r.category].push(r); });
+  return order.map(function (c) { return { name: c, rooms: map[c] }; });
+}
+function openGuestPrint() {
+  var gm = S.data.guests;
+  var sideOpts = ['All'].concat(gm.sides);
+  var bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal" role="dialog" aria-label="Print">' +
+    '<h3>Print or save as PDF</h3><p>Uses the latest data from the sheet. In the print window choose “Save as PDF” to get a file.</p>' +
+    '<div class="opt-label">Document</div><div class="radio-cards">' +
+      '<label><input type="radio" name="lay" value="dir" checked><span><b>Hospitality desk checklist</b><small>Room, guests, mobile numbers, vehicle no., check-in, water bottle, hamper, remarks</small></span></label>' +
+      '<label><input type="radio" name="lay" value="setup"><span><b>Room setup &amp; function call checklist</b><small>Keys, hamper, itinerary, water, mattress and every function call, with tick boxes</small></span></label>' +
+    '</div>' +
+    '<div class="opt-label">Side</div><div class="chips" id="pSide">' + sideOpts.map(function (s, i) {
+      return '<button class="chip' + (i === 0 ? ' on' : '') + '" data-v="' + esc(s) + '">' + esc(s === 'All' ? 'All sides' : sideLabel(s)) + '</button>';
+    }).join('') + '</div>' +
+    '<label class="check"><input type="checkbox" id="pEmpty" checked> Include rooms not allotted yet</label>' +
+    '<div class="acts"><button class="btn btn-ghost" id="pCancel">Cancel</button><button class="btn btn-primary" id="pGo">' + IC.print.replace('<svg', '<svg width="17" height="17"') + 'Print / Save PDF</button></div>' +
+    '</div>';
+  document.body.appendChild(bg);
+  var side = 'All';
+  bg.querySelectorAll('#pSide .chip').forEach(function (c) {
+    c.onclick = function () { bg.querySelectorAll('#pSide .chip').forEach(function (x) { x.classList.remove('on'); }); c.classList.add('on'); side = c.getAttribute('data-v'); };
+  });
+  function close() { bg.remove(); }
+  bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
+  bg.querySelector('#pCancel').onclick = close;
+  bg.querySelector('#pGo').onclick = function () {
+    var lay = bg.querySelector('input[name=lay]:checked').value, inclEmpty = bg.querySelector('#pEmpty').checked;
+    var btn = bg.querySelector('#pGo'); btn.disabled = true; btn.lastChild.textContent = 'Getting latest…';
+    refresh(true).then(function () {
+      close();
+      var rooms = S.data.guests.rooms.filter(function (r) { return (side === 'All' || r.side === side) && (inclEmpty || r.allotted); });
+      doPrint(lay === 'dir' ? guestDirectoryHtml(rooms, side) : setupHtml(rooms, side), 'landscape');
+    });
+  };
+}
+function guestDirectoryHtml(rooms, side) {
+  var gm = S.data.guests;
+  function findTick(name) { return gm.ticks.filter(function (t) { return norm(t.key) === norm(name); })[0]; }
+  var tW = findTick('Water Bottle'), tH = findTick('Hamper');
+  var allotted = rooms.filter(function (r) { return r.allotted; }).length;
+  var sideTxt = side === 'All' ? 'All sides' : sideLabel(side);
+  var cols = '<colgroup><col style="width:4%"><col style="width:6%"><col style="width:5%"><col style="width:5%"><col style="width:' + (side === 'All' ? 20 : 24) + '%">' +
+    (side === 'All' ? '<col style="width:5%">' : '') +
+    '<col style="width:20%"><col style="width:9%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col></colgroup>';
+  var head = '<thead><tr><th class="c">S.No.</th><th>Room</th><th class="c">Occu&shy;pancy</th><th class="c">Extra bed</th><th>Allotted to</th>' +
+    (side === 'All' ? '<th>Side</th>' : '') +
+    '<th>Mobile no.</th><th>Vehicle no.</th><th class="c">Checked in</th><th class="c">Water bottle</th><th class="c">Hamper</th><th>Remarks</th></tr></thead>';
+  var sno = 0;
+  var body = sectionsOf(rooms).map(function (sec) {
+    var a = sec.rooms.filter(function (r) { return r.allotted; }).length;
+    return '<div class="pr-sec">' + esc(sec.name) + '<small>' + sec.rooms.length + ' rooms · ' + a + ' allotted</small></div>' +
+      '<table>' + cols + head + '<tbody>' + sec.rooms.map(function (r) {
+        sno++;
+        var who = r.allotted ? esc(r.fam) + (r.mem ? '<div style="color:#666;font-size:7.6pt;margin-top:2px">' + esc(r.mem) + '</div>' : '') : '<span class="muted">Not allotted</span>';
+        var ph = r.people.filter(function (p) { return p.phone; }).map(function (p) { return esc((p.name ? p.name + ' – ' : '') + p.phone); }).join('\n');
+        return '<tr><td class="c">' + sno + '</td><td class="room">' + esc(r.room) + '</td><td class="c">' + esc(r.occ) + '</td><td class="c">' + esc(r.eb) + '</td>' +
+          '<td class="ml">' + who + '</td>' +
+          (side === 'All' ? '<td><span class="side ' + sideClass(r.side) + '">' + esc(sideClass(r.side) === 'team' ? r.side : sideClass(r.side)) + '</span></td>' : '') +
+          '<td class="ml">' + ph + '</td><td>' + esc(r.vehicle) + '</td>' +
+          tickCell(r.checkedRaw) + tickCell(tW ? r.ticks[tW.key] : '') + tickCell(tH ? r.ticks[tH.key] : '') +
+          '<td class="ml">' + esc(r.remarks) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }).join('');
+  return '<div class="pr">' + prHeader('Hospitality Desk Checklist',
+      '<div class="pr-sub"><span><b>' + esc(sideTxt.toUpperCase()) + '</b> · ' + rooms.length + ' rooms · ' + allotted + ' allotted</span><span>' + esc(asOf()) + '</span></div>' +
+      '<div class="pr-sign"><span>Desk in-charge:</span><span>Date:</span><span>Shift / time:</span></div>' +
+      '<p class="pr-note">Checked in / water bottle / hamper: tick and note the time.</p>') +
+    body + '</div>';
+}
+function setupHtml(rooms, side) {
+  var gm = S.data.guests, groups = gm.groups;
+  var sideTxt = side === 'All' ? 'All sides' : sideLabel(side);
+  var nT = gm.ticks.length + (gm.hasChecked ? 1 : 0);
+  var tickW = Math.max(3.2, Math.min(6, 70 / Math.max(1, nT)));
+  var cols = '<colgroup><col style="width:3%"><col style="width:5.5%">' + (side === 'All' ? '<col style="width:5%">' : '') + '<col>' +
+    (gm.hasChecked ? '<col style="width:' + tickW + '%">' : '') +
+    gm.ticks.map(function () { return '<col style="width:' + tickW + '%">'; }).join('') + '</colgroup>';
+  var h1 = '<tr><th rowspan="2" class="c">#</th><th rowspan="2">Room</th>' + (side === 'All' ? '<th rowspan="2">Side</th>' : '') + '<th rowspan="2">Allotted to</th>' +
+    (gm.hasChecked ? '<th rowspan="2" class="c">Checked in</th>' : '') +
+    groups.map(function (g) {
+      var n = gm.ticks.filter(function (t) { return t.group === g; }).length;
+      return '<th class="grp" colspan="' + n + '">' + esc(g === 'Room setup' ? 'Room setup' : g + ' · call / knock done') + '</th>';
+    }).join('') + '</tr>';
+  var h2 = '<tr>' + groups.map(function (g) {
+    return gm.ticks.filter(function (t) { return t.group === g; }).map(function (t) { return '<th class="c tk">' + esc(t.label) + '</th>'; }).join('');
+  }).join('') + '</tr>';
+  var sno = 0;
+  var body = sectionsOf(rooms).map(function (sec) {
+    return '<div class="pr-sec">' + esc(sec.name) + '<small>' + sec.rooms.length + ' rooms</small></div>' +
+      '<table>' + cols + '<thead>' + h1 + h2 + '</thead><tbody>' + sec.rooms.map(function (r) {
+        sno++;
+        var cells = groups.map(function (g) {
+          return gm.ticks.filter(function (t) { return t.group === g; }).map(function (t) { return tickCell(r.ticks[t.key]); }).join('');
+        }).join('');
+        return '<tr><td class="c">' + sno + '</td><td class="room">' + esc(r.room) + '</td>' +
+          (side === 'All' ? '<td><span class="side ' + sideClass(r.side) + '">' + esc(sideClass(r.side) === 'team' ? r.side : sideClass(r.side)) + '</span></td>' : '') +
+          '<td style="font-size:7.8pt">' + (r.allotted ? esc(r.fam.split('\n')[0]) : '<span class="muted">Not allotted</span>') + '</td>' +
+          (gm.hasChecked ? tickCell(r.checkedRaw) : '') + cells + '</tr>';
+      }).join('') + '</tbody></table>';
+  }).join('');
+  return '<div class="pr">' + prHeader('Room Setup & Function Call Checklist',
+      '<div class="pr-sub"><span><b>' + esc(sideTxt.toUpperCase()) + '</b> · ' + rooms.length + ' rooms</span><span>' + esc(asOf()) + '</span></div>' +
+      '<div class="pr-sign"><span>Placed by:</span><span>Checked by:</span><span>Date / time:</span></div>' +
+      '<p class="pr-note">Room setup: tick once the item is placed. Function columns: tick once the room has been called / knocked for that function.</p>') +
+    body + '</div>';
+}
+function printPeople(v) {
+  var L = LISTS[v];
+  refresh(true).then(function () {
+    var m = S.data[L.key];
+    var metaHeads = [];
+    m.items.forEach(function (p) { p.meta.forEach(function (x) { if (metaHeads.indexOf(x[0]) < 0) metaHeads.push(x[0]); }); });
+    var head = '<thead><tr><th style="width:6%" class="c">#</th><th style="width:30%">Name</th><th style="width:24%">Mobile</th>' +
+      metaHeads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>';
+    var body = m.items.length ? groupPeople(m.items, L.ungrouped).map(function (g) {
+      return '<div class="pr-sec">' + esc(g.name) + '<small>' + g.items.length + '</small></div><table>' + head + '<tbody>' +
+        g.items.map(function (p, i) {
+          var mm = {}; p.meta.forEach(function (x) { mm[x[0]] = x[1]; });
+          return '<tr><td class="c">' + (i + 1) + '</td><td><b>' + esc(p.name) + '</b></td><td class="ml" style="font-size:9.5pt">' + esc(p.phones.join('\n')) + '</td>' +
+            metaHeads.map(function (h) { return '<td class="ml">' + esc(mm[h] || '') + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table>';
+    }).join('') : '<p class="muted">No numbers added yet.</p>';
+    doPrint('<div class="pr" style="font-size:9.5pt">' + prHeader(L.title + ' Contacts', '<div class="pr-sub"><span><b>' + m.items.length + ' CONTACTS</b></span><span>' + esc(asOf()) + '</span></div>') + body + '</div>', 'portrait');
+  });
+}
+
+/* ---------- routing & refresh loop ---------- */
+function renderData() {
+  if (!S.data) return;
+  if (S.view === 'home') renderHome();
+  else if (S.view === 'guests') { renderGuestList(); updateLive(); }
+  else if (LISTS[S.view]) { renderPeopleList(); updateLive(); }
+}
+function route() {
+  if (!S.pin || !S.data) return;
+  var v = (location.hash || '').replace('#', '');
+  if (v !== 'guests' && !LISTS[v]) v = 'home';
+  var changed = S.view !== v;
+  S.view = v;
+  if (v === 'home') renderHome();
+  else if (v === 'guests') renderGuestsShell();
+  else renderPeopleShell(v);
+  if (changed) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+setInterval(function () { if (S.pin && !document.hidden) refresh(false); }, CONFIG.REFRESH_SECONDS * 1000);
+setInterval(updateLive, 5000);
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && S.pin && (!S.lastOk || Date.now() - S.lastOk > 15000)) refresh(false);
+});
+
+/* ---------- start ---------- */
+var saved = load('a9pin');
+if (saved) {
+  S.pin = saved;
+  app.innerHTML = '<div class="lock"><div class="lock-card"><div class="brand-mark"><b>A9 ERA</b><span>EVENTS &amp; ENTERTAINMENTS</span></div><div class="rule"></div><p>Loading the latest data…</p></div></div>';
+  apiFetch(saved).then(function (res) {
+    if (!res || !res.ok) { logout(res && res.error === 'bad_pin' ? '' : (res && res.message)); return; }
+    S.data = model(res); S.lastOk = new Date(); route();
+  }).catch(function (e) { S.pin = null; renderLock(e.message); });
+} else {
+  renderLock('');
+}
+})();
+</script>
+</body>
+</html>
