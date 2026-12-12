@@ -182,13 +182,63 @@ details.calls .ticks{margin:6px 0 8px}
 .radio-cards small{color:var(--muted);font-size:12.5px}
 .modal .acts{display:flex;gap:10px;margin-top:20px}
 .modal .acts .btn{flex:1}
+.modal .wrapchips{flex-wrap:wrap;overflow:visible}
+.modal{max-height:92vh;overflow-y:auto}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px}
 .check input{accent-color:var(--maroon);width:17px;height:17px}
+
+/* ---------- Home search ---------- */
+.home-search{margin:18px 0 0}
+.results{margin:10px 0 0;display:flex;flex-direction:column;gap:10px}
+.res-group h4{margin:6px 2px 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.res-list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.res{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;width:100%;background:none;border:0;text-align:left}
+.res+.res{border-top:1px solid var(--line)}
+.res .rn{min-width:48px;font-weight:700;color:var(--maroon)}
+.res .rt{flex:1;min-width:0}
+.res .rt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .rt small{display:block;color:var(--muted);font-size:12px}
+.res a{width:36px;height:36px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.res a svg{width:18px;height:18px}
+.res a.call{background:var(--green-soft);color:var(--green)}
+.res a.wa{background:#e2f6ea;color:#1b8a4b}
+.tile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:0}
+@media(min-width:860px){.tile.wide{grid-column:auto;flex-direction:column;align-items:flex-start;min-height:150px}}
+@media(min-width:860px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.maplink{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--maroon);text-decoration:none;margin-left:2px}
+.maplink svg{width:13px;height:13px}
+
+/* ---------- Bottom nav (phones) ---------- */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:10px}
+.bnav button svg{width:21px;height:21px}
+.bnav button.on{color:var(--maroon);background:var(--gold-soft)}
+body.has-bnav #app{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.bnav{display:none}body.has-bnav #app{padding-bottom:0}}
+
+/* ---------- Floor plan ---------- */
+.map-tools{padding:10px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.map-tools .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.map-sugg{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:46vh;overflow-y:auto;box-shadow:var(--shadow)}
+.map-wrap{position:relative;overflow:hidden;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.map-wrap:active{cursor:grabbing}
+.map-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.map-inner img{display:block;width:2408px;height:3041px;max-width:none;pointer-events:none}
+.pin{position:absolute;width:0;height:0}
+.pin .dot{position:absolute;left:0;top:0;transform-origin:0 0}
+.pin .dot i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:5px solid #d61f3c;background:rgba(214,31,60,.18);animation:pulse 1.6s ease-out infinite}
+.pin .dot b{position:absolute;left:30px;top:-20px;white-space:nowrap;background:#d61f3c;color:#fff;font-size:24px;padding:5px 12px;border-radius:9px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,31,60,.55)}100%{box-shadow:0 0 0 36px rgba(214,31,60,0)}}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);font-size:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zoom button svg{width:20px;height:20px}
+.map-hint{position:absolute;left:12px;bottom:12px;background:rgba(31,26,23,.72);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;z-index:5;pointer-events:none;transition:opacity .4s}
+.pr-map img{width:100%;max-height:250mm;object-fit:contain;display:block;margin:4mm auto 0}
 
 /* ---------- Print ---------- */
 @media print{
   html,body{background:#fff}
-  #app,.modal-bg{display:none!important}
+  #app,.modal-bg,.bnav,.map-hint{display:none!important}
   #print-root{display:block}
 }
 .pr{font:8.6pt/1.35 Inter,Arial,sans-serif;color:#1f1a17}
@@ -222,6 +272,15 @@ details.calls .ticks{margin:6px 0 8px}
 .pr .okt{display:block;font-size:6.6pt;color:#2f7d4f}
 .pr .side{font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .pr .side.bride{color:#b23a55}.pr .side.groom{color:#2c5d9e}.pr .side.team{color:#4d7a3a}
+.pr-people{font-size:9.6pt}
+.pr-people td{padding:2.6px 7px;vertical-align:middle;line-height:1.3}
+.pr-people th{padding:5px 7px;font-size:8pt}
+.pr-people tr.band td{padding:2px 7px;font-size:11pt}
+.pr-people td.nm{font-weight:600}
+.pr-people td.mob{font-size:10.2pt;font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:pre-line}
+.pr tr.band td{background:#f3ead9!important;color:#7a1f2b;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:12pt;padding:5px 7px;border-color:#e2d4bb}
+.pr tr.band td small{font-family:Inter,Arial,sans-serif;font-size:7.6pt;color:#8a7b66;font-weight:600;margin-left:8px}
+.pr tr.band{break-after:avoid}
 .pr-foot-note{margin-top:10px;font-size:7.4pt;color:#777}
 </style>
 </head>
@@ -441,7 +500,7 @@ function peopleModel(t, groupKeys) {
 
 /* ---------- PIN screen ---------- */
 function renderLock(msg) {
-  S.view = 'lock';
+  S.view = 'lock'; hideBnav();
   app.innerHTML =
     '<div class="lock"><form class="lock-card" id="pinForm" autocomplete="off">' +
       '<div class="brand-mark"><b>A9 ERA</b><span>EVENTS &amp; ENTERTAINMENTS</span></div>' +
@@ -509,7 +568,7 @@ function bindGo(root) {
     el.addEventListener('click', function () { go(el.getAttribute('data-go')); });
   });
 }
-function go(v) { if (v === 'home') location.hash = ''; else location.hash = v; }
+function go(v) { if (v === 'home') { if (location.hash) location.hash = ''; else route(); } else location.hash = v; }
 
 /* ---------- home ---------- */
 function renderHome() {
@@ -526,23 +585,29 @@ function renderHome() {
       liveHtml() +
       '<div class="banner hidden" id="errBanner"></div>' +
     '</div>' +
-    '<div class="tiles">' +
-      tile('guests', IC.guests, 'Guest List', allotted.length + ' of ' + rooms.length + ' rooms allotted' + (gm.hasChecked ? ' · ' + checked + ' checked in' : '')) +
+    '<label class="search home-search">' + IC.search + '<input id="hq" type="search" placeholder="Search anything: guest, room, phone, team member, place" autocomplete="off" enterkeyhint="search" value="' + esc(S.hq || '') + '"></label>' +
+    '<div class="results" id="hres"></div>' +
+    '<div class="tiles" id="tiles">' +
+      tile('guests', IC.guests, 'Guest List', allotted.length + ' of ' + rooms.length + ' rooms allotted' + (gm.hasChecked ? ' · ' + checked + ' checked in' : ''), true) +
       tile('team', IC.team, 'Event Team', n(d.team, 'contact')) +
       tile('porters', IC.porter, 'Porters', n(d.porters, 'contact')) +
-      tile('staff', IC.buggy, 'Hotel Staff', n(d.staff, 'contact') + ' · buggy & desk') +
+      tile('staff', IC.buggy, 'Hotel Staff', n(d.staff, 'contact')) +
+      tile('map', IC.map, 'Floor Plan', 'Heaven Sppace · find any room') +
     '</div>' +
     '<div class="home-foot">' +
       '<button class="btn btn-ghost" id="refBtn">' + IC.refresh.replace('<svg', '<svg width="16" height="16"') + 'Refresh now</button>' +
       '<button class="btn btn-ghost" id="lockBtn">' + IC.lock.replace('<svg', '<svg width="16" height="16"') + 'Lock</button>' +
     '</div></div>';
   bindGo();
+  var hq = document.getElementById('hq');
+  hq.addEventListener('input', function () { S.hq = hq.value; renderHomeResults(); });
+  renderHomeResults();
   document.getElementById('refBtn').onclick = function () { refresh(true); };
   document.getElementById('lockBtn').onclick = function () { logout(''); };
   updateLive();
 }
-function tile(v, icon, title, sub) {
-  return '<button class="tile" data-go="' + v + '"><span class="ic">' + icon + '</span><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
+function tile(v, icon, title, sub, wide) {
+  return '<button class="tile' + (wide ? ' wide' : '') + '" data-go="' + v + '"><span class="ic">' + icon + '</span><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
 }
 
 /* ---------- guest list ---------- */
@@ -652,7 +717,8 @@ function cardHtml(r) {
     '<div class="room-no"><b>' + esc(r.room) + '</b><small>' + esc(r.category.replace(/ \d+$/, '')) + '</small></div>' +
     '<div class="card-title">' +
       '<div class="fam' + (r.allotted ? '' : ' empty') + '">' + esc(r.allotted ? r.fam : 'Not allotted yet') + '</div>' +
-      '<div class="meta"><span class="tag ' + sc + '">' + esc(sideLabel(r.side)) + '</span> ' + esc(r.category) + (occ.length ? ' · ' + esc(occ.join(' · ')) : '') + '</div>' +
+      '<div class="meta"><span class="tag ' + sc + '">' + esc(sideLabel(r.side)) + '</span> ' + esc(r.category) + (occ.length ? ' · ' + esc(occ.join(' · ')) : '') +
+        (mapKeyForRoom(r.room) ? ' · <a class="maplink" href="#map:' + encodeURIComponent(r.room) + '">' + IC.pin + 'Map</a>' : '') + '</div>' +
     '</div>' +
     (gm.hasChecked && r.allotted ? '<span class="ci ' + (r.checked ? 'yes' : 'no') + '">' + (r.checked ? '✓ Checked in' : 'Not checked in') + '</span>' : '') +
     '</div><div class="card-body">';
@@ -754,7 +820,10 @@ function doPrint(html, orientation) {
   var cleanup = function () { printRoot.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
   window.addEventListener('afterprint', cleanup);
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  fonts.then(function () { setTimeout(function () { window.print(); }, 60); });
+  fonts.then(function () {
+    var imgs = Array.prototype.slice.call(printRoot.querySelectorAll('img'));
+    return Promise.all(imgs.map(function (im) { return im.complete ? 1 : new Promise(function (res) { im.onload = im.onerror = res; }); }));
+  }).then(function () { setTimeout(function () { window.print(); }, 80); });
 }
 function prHeader(title, sub) {
   return '<div class="pr-head"><div class="pr-brand"><b>A9 ERA</b><span>EVENTS &amp; ENTERTAINMENTS</span></div>' +
@@ -772,47 +841,98 @@ function sectionsOf(rooms) {
   rooms.forEach(function (r) { if (!map[r.category]) { map[r.category] = []; order.push(r.category); } map[r.category].push(r); });
   return order.map(function (c) { return { name: c, rooms: map[c] }; });
 }
-function openGuestPrint() {
-  var gm = S.data.guests;
-  var sideOpts = ['All'].concat(gm.sides);
+function chipPicker(root, allLabel, values, labelFn, initial) {
+  // multi-select chips; empty selection = everything
+  var sel = (initial || []).filter(function (v) { return values.indexOf(v) >= 0; });
+  root.innerHTML = '<button class="chip" data-v="__all">' + esc(allLabel) + '</button>' +
+    values.map(function (v) { return '<button class="chip" data-v="' + esc(v) + '">' + esc(labelFn(v)) + '</button>'; }).join('');
+  function paint() {
+    root.querySelectorAll('.chip').forEach(function (c) {
+      var v = c.getAttribute('data-v');
+      c.classList.toggle('on', v === '__all' ? sel.length === 0 : sel.indexOf(v) >= 0);
+    });
+  }
+  root.querySelectorAll('.chip').forEach(function (c) {
+    c.onclick = function () {
+      var v = c.getAttribute('data-v');
+      if (v === '__all') sel = [];
+      else if (sel.indexOf(v) >= 0) sel.splice(sel.indexOf(v), 1);
+      else sel.push(v);
+      if (sel.length === values.length) sel = [];
+      paint();
+    };
+  });
+  paint();
+  return function () { return sel.slice(); };
+}
+function printModal(title, bodyHtml, onGo) {
   var bg = document.createElement('div');
   bg.className = 'modal-bg';
   bg.innerHTML = '<div class="modal" role="dialog" aria-label="Print">' +
-    '<h3>Print or save as PDF</h3><p>Uses the latest data from the sheet. In the print window choose “Save as PDF” to get a file.</p>' +
+    '<h3>' + esc(title) + '</h3><p>Pick only what you need. The print always uses the latest data from the sheet. To get a file, choose “Save as PDF” as the printer.</p>' +
+    bodyHtml +
+    '<div class="err" id="pErr"></div>' +
+    '<div class="acts"><button class="btn btn-ghost" id="pCancel">Cancel</button><button class="btn btn-primary" id="pGo">' + IC.print.replace('<svg', '<svg width="17" height="17"') + '<span>Print / Save PDF</span></button></div>' +
+    '</div>';
+  document.body.appendChild(bg);
+  function close() { bg.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
+  bg.querySelector('#pCancel').onclick = close;
+  bg.querySelector('#pGo').onclick = function () {
+    var btn = bg.querySelector('#pGo'), lbl = btn.querySelector('span');
+    btn.disabled = true; lbl.textContent = 'Getting latest…';
+    refresh(true).then(function () {
+      var r = onGo(bg);
+      if (r === false) { btn.disabled = false; lbl.textContent = 'Print / Save PDF'; return; }
+      close();
+    });
+  };
+  return bg;
+}
+function openGuestPrint() {
+  var gm = S.data.guests;
+  var bg = printModal('Print guest list',
     '<div class="opt-label">Document</div><div class="radio-cards">' +
       '<label><input type="radio" name="lay" value="dir" checked><span><b>Hospitality desk checklist</b><small>Room, guests, mobile numbers, vehicle no., check-in, water bottle, hamper, remarks</small></span></label>' +
       '<label><input type="radio" name="lay" value="setup"><span><b>Room setup &amp; function call checklist</b><small>Keys, hamper, itinerary, water, mattress and every function call, with tick boxes</small></span></label>' +
     '</div>' +
-    '<div class="opt-label">Side</div><div class="chips" id="pSide">' + sideOpts.map(function (s, i) {
-      return '<button class="chip' + (i === 0 ? ' on' : '') + '" data-v="' + esc(s) + '">' + esc(s === 'All' ? 'All sides' : sideLabel(s)) + '</button>';
-    }).join('') + '</div>' +
+    '<div class="opt-label">Area <span style="text-transform:none;letter-spacing:0;font-weight:500">· tap one or more</span></div><div class="chips wrapchips" id="pArea"></div>' +
+    '<div class="opt-label">Side <span style="text-transform:none;letter-spacing:0;font-weight:500">· tap one or more</span></div><div class="chips wrapchips" id="pSide"></div>' +
     '<label class="check"><input type="checkbox" id="pEmpty" checked> Include rooms not allotted yet</label>' +
-    '<div class="acts"><button class="btn btn-ghost" id="pCancel">Cancel</button><button class="btn btn-primary" id="pGo">' + IC.print.replace('<svg', '<svg width="17" height="17"') + 'Print / Save PDF</button></div>' +
-    '</div>';
-  document.body.appendChild(bg);
-  var side = 'All';
-  bg.querySelectorAll('#pSide .chip').forEach(function (c) {
-    c.onclick = function () { bg.querySelectorAll('#pSide .chip').forEach(function (x) { x.classList.remove('on'); }); c.classList.add('on'); side = c.getAttribute('data-v'); };
-  });
-  function close() { bg.remove(); }
-  bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
-  bg.querySelector('#pCancel').onclick = close;
-  bg.querySelector('#pGo').onclick = function () {
-    var lay = bg.querySelector('input[name=lay]:checked').value, inclEmpty = bg.querySelector('#pEmpty').checked;
-    var btn = bg.querySelector('#pGo'); btn.disabled = true; btn.lastChild.textContent = 'Getting latest…';
-    refresh(true).then(function () {
-      close();
-      var rooms = S.data.guests.rooms.filter(function (r) { return (side === 'All' || r.side === side) && (inclEmpty || r.allotted); });
-      doPrint(lay === 'dir' ? guestDirectoryHtml(rooms, side) : setupHtml(rooms, side), 'landscape');
+    '<div class="count" id="pCount" style="margin:10px 0 0"></div>',
+    function (bg) {
+      var rooms = pick();
+      if (!rooms.length) { bg.querySelector('#pErr').textContent = 'No rooms match these choices.'; return false; }
+      var lay = bg.querySelector('input[name=lay]:checked').value;
+      doPrint(lay === 'dir' ? guestDirectoryHtml(rooms, scopeText()) : setupHtml(rooms, scopeText()), 'landscape');
     });
-  };
+  // start from whatever the person is looking at on screen
+  var getArea = chipPicker(bg.querySelector('#pArea'), 'All areas', gm.areas, function (a) { return a; }, S.f.area !== 'All' ? [S.f.area] : []);
+  var getSide = chipPicker(bg.querySelector('#pSide'), 'All sides', gm.sides, sideLabel, S.f.side !== 'All' ? [S.f.side] : []);
+  function pick() {
+    var areas = getArea(), sides = getSide(), inclEmpty = bg.querySelector('#pEmpty').checked;
+    return S.data.guests.rooms.filter(function (r) {
+      return (!areas.length || areas.indexOf(r.category) >= 0) && (!sides.length || sides.indexOf(r.side) >= 0) && (inclEmpty || r.allotted);
+    });
+  }
+  function scopeText() {
+    var a = getArea(), s = getSide();
+    return (s.length ? s.map(sideLabel).join(' + ') : 'All sides') + ' · ' + (a.length ? a.join(' + ') : 'All areas');
+  }
+  function count() { var n = pick().length; bg.querySelector('#pCount').textContent = n + ' room' + (n === 1 ? '' : 's') + ' will be printed'; bg.querySelector('#pErr').textContent = ''; }
+  bg.addEventListener('click', function () { setTimeout(count, 0); });
+  bg.querySelector('#pEmpty').addEventListener('change', count);
+  count();
 }
-function guestDirectoryHtml(rooms, side) {
+function guestDirectoryHtml(rooms, scope) {
+  var side = rooms.reduce(function (a, r) { if (a.indexOf(r.side) < 0) a.push(r.side); return a; }, []).length > 1 ? 'All' : 'one';
   var gm = S.data.guests;
   function findTick(name) { return gm.ticks.filter(function (t) { return norm(t.key) === norm(name); })[0]; }
   var tW = findTick('Water Bottle'), tH = findTick('Hamper');
   var allotted = rooms.filter(function (r) { return r.allotted; }).length;
-  var sideTxt = side === 'All' ? 'All sides' : sideLabel(side);
+  var sideTxt = scope;
   var cols = '<colgroup><col style="width:4%"><col style="width:6%"><col style="width:5%"><col style="width:5%"><col style="width:' + (side === 'All' ? 20 : 24) + '%">' +
     (side === 'All' ? '<col style="width:5%">' : '') +
     '<col style="width:20%"><col style="width:9%"><col style="width:6%"><col style="width:6%"><col style="width:6%"><col></colgroup>';
@@ -841,9 +961,10 @@ function guestDirectoryHtml(rooms, side) {
       '<p class="pr-note">Checked in / water bottle / hamper: tick and note the time.</p>') +
     body + '</div>';
 }
-function setupHtml(rooms, side) {
+function setupHtml(rooms, scope) {
+  var side = rooms.reduce(function (a, r) { if (a.indexOf(r.side) < 0) a.push(r.side); return a; }, []).length > 1 ? 'All' : 'one';
   var gm = S.data.guests, groups = gm.groups;
-  var sideTxt = side === 'All' ? 'All sides' : sideLabel(side);
+  var sideTxt = scope;
   var nT = gm.ticks.length + (gm.hasChecked ? 1 : 0);
   var tickW = Math.max(3.2, Math.min(6, 70 / Math.max(1, nT)));
   var cols = '<colgroup><col style="width:3%"><col style="width:5.5%">' + (side === 'All' ? '<col style="width:5%">' : '') + '<col>' +
@@ -879,40 +1000,315 @@ function setupHtml(rooms, side) {
     body + '</div>';
 }
 function printPeople(v) {
-  var L = LISTS[v];
-  refresh(true).then(function () {
-    var m = S.data[L.key];
-    var metaHeads = [];
-    m.items.forEach(function (p) { p.meta.forEach(function (x) { if (metaHeads.indexOf(x[0]) < 0) metaHeads.push(x[0]); }); });
-    var head = '<thead><tr><th style="width:6%" class="c">#</th><th style="width:30%">Name</th><th style="width:24%">Mobile</th>' +
-      metaHeads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>';
-    var body = m.items.length ? groupPeople(m.items, L.ungrouped).map(function (g) {
-      return '<div class="pr-sec">' + esc(g.name) + '<small>' + g.items.length + '</small></div><table>' + head + '<tbody>' +
-        g.items.map(function (p, i) {
-          var mm = {}; p.meta.forEach(function (x) { mm[x[0]] = x[1]; });
-          return '<tr><td class="c">' + (i + 1) + '</td><td><b>' + esc(p.name) + '</b></td><td class="ml" style="font-size:9.5pt">' + esc(p.phones.join('\n')) + '</td>' +
-            metaHeads.map(function (h) { return '<td class="ml">' + esc(mm[h] || '') + '</td>'; }).join('') + '</tr>';
-        }).join('') + '</tbody></table>';
-    }).join('') : '<p class="muted">No numbers added yet.</p>';
-    doPrint('<div class="pr" style="font-size:9.5pt">' + prHeader(L.title + ' Contacts', '<div class="pr-sub"><span><b>' + m.items.length + ' CONTACTS</b></span><span>' + esc(asOf()) + '</span></div>') + body + '</div>', 'portrait');
+  var L = LISTS[v], m = S.data[L.key];
+  var groups = groupPeople(m.items, L.ungrouped).map(function (g) { return g.name; });
+  if (!m.items.length) { alert('No numbers added yet. Add them in the “' + L.tab + '” tab of the sheet first.'); return; }
+  var bg = printModal('Print ' + L.title.toLowerCase() + ' contacts',
+    (groups.length > 1 ? '<div class="opt-label">' + esc(m.groupHeader || 'Group') + ' <span style="text-transform:none;letter-spacing:0;font-weight:500">· tap one or more</span></div><div class="chips wrapchips" id="pGrp"></div>' : '') +
+    '<div class="count" id="pCount" style="margin:10px 0 0"></div>',
+    function (bg) {
+      var sel = getGrp ? getGrp() : [];
+      var mm = S.data[L.key];
+      var items = mm.items.filter(function (p) { return !sel.length || sel.indexOf(p.group || L.ungrouped) >= 0; });
+      if (!items.length) { bg.querySelector('#pErr').textContent = 'Nobody matches these choices.'; return false; }
+      doPrint(peopleHtml(L, mm, items, sel), 'portrait');
+    });
+  var getGrp = groups.length > 1 ? chipPicker(bg.querySelector('#pGrp'), 'Everyone', groups, function (g) { return g; }, []) : null;
+  function count() {
+    var sel = getGrp ? getGrp() : [];
+    var n = m.items.filter(function (p) { return !sel.length || sel.indexOf(p.group || L.ungrouped) >= 0; }).length;
+    bg.querySelector('#pCount').textContent = n + ' contact' + (n === 1 ? '' : 's') + ' will be printed';
+    bg.querySelector('#pErr').textContent = '';
+  }
+  bg.addEventListener('click', function () { setTimeout(count, 0); });
+  count();
+}
+function peopleHtml(L, m, items, sel) {
+  var metaHeads = [];
+  items.forEach(function (p) { p.meta.forEach(function (x) { if (metaHeads.indexOf(x[0]) < 0) metaHeads.push(x[0]); }); });
+  var grouped = groupPeople(items, L.ungrouped);
+  var showBands = grouped.length > 1 || !!m.groupHeader;
+  var nCols = 3 + metaHeads.length;
+  var cols = '<colgroup><col style="width:7%"><col style="width:' + (metaHeads.length ? 33 : 48) + '%"><col style="width:' + (metaHeads.length ? 24 : 45) + '%">' +
+    metaHeads.map(function () { return '<col>'; }).join('') + '</colgroup>';
+  var head = '<thead><tr><th class="c">#</th><th>Name</th><th>Mobile</th>' + metaHeads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>';
+  var n = 0;
+  var body = grouped.map(function (g) {
+    return (showBands ? '<tr class="band"><td colspan="' + nCols + '">' + esc(g.name) + '<small>' + g.items.length + '</small></td></tr>' : '') +
+      g.items.map(function (p) {
+        n++;
+        var mm = {}; p.meta.forEach(function (x) { mm[x[0]] = x[1]; });
+        return '<tr><td class="c">' + n + '</td><td class="nm">' + (p.name ? esc(p.name) : '<span class="muted">—</span>') + '</td>' +
+          '<td class="mob">' + esc(p.phones.join('\n')) + '</td>' +
+          metaHeads.map(function (h) { return '<td class="ml">' + esc(mm[h] || '') + '</td>'; }).join('') + '</tr>';
+      }).join('');
+  }).join('');
+  var scope = sel.length ? sel.join(' + ') : (showBands ? 'All ' + (m.groupHeader || 'groups').toLowerCase() + 's' : '');
+  return '<div class="pr pr-people">' + prHeader(L.title + ' Contacts',
+      '<div class="pr-sub"><span><b>' + items.length + ' CONTACTS</b>' + (scope ? ' · ' + esc(scope) : '') + ' · <i style="color:#777">Team use only</i></span><span>' + esc(asOf()) + '</span></div>') +
+    '<table>' + cols + head + '<tbody>' + body + '</tbody></table></div>';
+}
+
+
+/* ---------- floor plan ---------- */
+var MAP_W = 2408, MAP_H = 3041, MAP_IMG = 'floorplan.jpg', MAP_PDF = 'Heaven-Sppace-Resort-Layout.pdf';
+var MAP_POINTS = {"208":[479,847],"207":[505,867],"209":[436,878],"210":[410,887],"206":[516,892],"211":[381,899],"205":[528,918],"212":[329,920],"204":[540,944],"213":[336,956],"203":[552,970],"214":[356,979],"Dorm 1":[1754,993],"202":[564,997],"215":[375,1004],"Dorm 2":[1803,993],"Dorm 3":[1837,993],"Dorm 4":[1888,993],"219":[492,1010],"Dorm 5":[1923,993],"Dorm 6":[1973,993],"201":[575,1024],"216":[396,1026],"217":[416,1049],"218":[448,1062],"112":[2010,1083],"111":[1980,1084],"110":[1950,1084],"109":[1921,1085],"108":[1891,1086],"107":[1861,1086],"106":[1832,1087],"105":[1802,1087],"104":[1772,1088],"103":[1743,1088],"102":[1713,1089],"101":[1683,1089],"113":[2006,1155],"114":[2008,1184],"131":[1626,1255],"130":[1656,1254],"129":[1685,1253],"128":[1715,1253],"127":[1745,1252],"126":[1774,1252],"125":[1804,1251],"124":[1834,1251],"123":[1863,1250],"122":[1891,1250],"121":[1921,1249],"120":[1951,1249],"119":[1981,1248],"118":[2012,1247],"117":[2042,1247],"116":[2068,1246],"115":[2097,1246],"Villa G":[851,1260],"Villa F":[851,1357],"Villa E":[851,1456],"Villa D":[843,1553],"Villa C":[843,1651],"Villa B":[843,1748],"Villa A":[843,1846],"Villa H":[1243,1238],"Villa I":[1226,1334],"Villa J":[1206,1430],"Villa K":[1170,1622],"Villa L":[1152,1718],"Villa M":[1134,1814],"Swimming Pool":[1059,971],"The Aqua":[1061,1090],"Lotus Lawn":[1028,1312],"Turf":[1257,1548],"Office":[519,1694],"Drivers Room":[1319,2021],"Parking (entrance)":[1072,2110],"Parking (dormitories)":[1723,795],"Main Entrance":[768,2211],"Cottage 1":[1815,1165],"Cottage 2":[448,958],"Golden Royal":[770,1160],"The Elegant":[1336,1144],"Stage":[620,900],"Party Lawn":[880,790],"Heritage Lawn":[1390,882],"Heavenly Heaven":[1450,516],"Kitchen":[1610,430]};
+IC.pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+IC.map = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>';
+IC.home = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>';
+IC.fit = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+IC.pdf = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+
+function mapKeyForRoom(room) {
+  room = String(room || '').trim();
+  if (MAP_POINTS[room]) return room;
+  var m = room.match(/^([A-M])\s*\d$/i);
+  if (m) return 'Villa ' + m[1].toUpperCase();
+  m = room.match(/^dorm(?:itory)?\s*(\d)$/i);
+  if (m) return 'Dorm ' + m[1];
+  return null;
+}
+function mapSuggestions(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return [];
+  var out = [], seen = {};
+  var rooms = (S.data && S.data.guests.rooms) || [];
+  rooms.forEach(function (r) {
+    var key = mapKeyForRoom(r.room); if (!key) return;
+    var hay = [r.room, r.fam, r.mem, r.contactsRaw, r.category].join(' ').toLowerCase();
+    if (r.room.toLowerCase() === q || hay.indexOf(q) >= 0) {
+      out.push({ key: key, label: r.room, title: r.room + ' · ' + r.category, sub: r.allotted ? r.fam.split('\n')[0] : 'Not allotted yet', exact: r.room.toLowerCase() === q });
+      seen[key + '|' + r.room] = 1;
+    }
+  });
+  Object.keys(MAP_POINTS).forEach(function (k) {
+    if (/^\d{3}$/.test(k) && seen[k + '|' + k]) return;
+    if (k.toLowerCase().indexOf(q) >= 0) out.push({ key: k, label: k, title: k, sub: /^\d{3}$/.test(k) ? 'Room' : 'On the plan', exact: k.toLowerCase() === q });
+  });
+  out.sort(function (a, b) { return (b.exact ? 1 : 0) - (a.exact ? 1 : 0); });
+  return out.slice(0, 10);
+}
+function renderMapShell(focus) {
+  app.innerHTML = topbar('Floor Plan', true) +
+    '<div class="banner hidden" id="errBanner" style="margin:10px 16px 0"></div>' +
+    '<div class="map-tools">' +
+      '<label class="search">' + IC.search + '<input id="mq" type="search" placeholder="Find room, villa, guest name or place" autocomplete="off" enterkeyhint="search"></label>' +
+      '<div id="msugg" class="map-sugg hidden"></div>' +
+    '</div>' +
+    '<div class="map-wrap" id="mapWrap">' +
+      '<div class="map-inner" id="mapInner"><img id="mapImg" src="' + MAP_IMG + '" alt="Heaven Sppace Resort floor plan" draggable="false">' +
+        '<div class="pin hidden" id="pin"><div class="dot" id="pinDot"><i></i><b id="pinLbl"></b></div></div></div>' +
+      '<div class="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button>' +
+        '<button id="zFit" aria-label="Show whole plan">' + IC.fit + '</button>' +
+        '<a href="' + MAP_PDF + '" target="_blank" rel="noopener" aria-label="Open original PDF" style="text-decoration:none"><button tabindex="-1" style="pointer-events:none">' + IC.pdf + '</button></a></div>' +
+      '<div class="map-hint" id="mHint">Pinch to zoom · drag to move · double-tap to zoom in</div>' +
+    '</div>';
+  bindGo();
+  document.getElementById('printBtn').onclick = printMap;
+  initMap(focus);
+  updateLive();
+}
+function initMap(focus) {
+  var wrap = document.getElementById('mapWrap'), inner = document.getElementById('mapInner');
+  var pin = document.getElementById('pin'), pinDot = document.getElementById('pinDot'), pinLbl = document.getElementById('pinLbl');
+  var hint = document.getElementById('mHint');
+  var st = { s: 1, tx: 0, ty: 0, fit: 1, touched: false };
+  function size() {
+    var nav = document.querySelector('.bnav');
+    var nb = nav && getComputedStyle(nav).display !== 'none' ? nav.offsetHeight : 0;
+    var h = Math.max(300, window.innerHeight - wrap.getBoundingClientRect().top - nb);
+    wrap.style.height = h + 'px';
+  }
+  function W() { return wrap.clientWidth; } function H() { return wrap.clientHeight; }
+  function clamp() {
+    var w = MAP_W * st.s, h = MAP_H * st.s;
+    st.tx = w <= W() ? (W() - w) / 2 : Math.min(0, Math.max(W() - w, st.tx));
+    st.ty = h <= H() ? (H() - h) / 2 : Math.min(0, Math.max(H() - h, st.ty));
+  }
+  function apply(anim) {
+    inner.style.transition = anim ? 'transform .35s ease' : 'none';
+    inner.style.transform = 'translate(' + st.tx + 'px,' + st.ty + 'px) scale(' + st.s + ')';
+    pinDot.style.transform = 'scale(' + (0.7 / st.s) + ')';
+  }
+  function fit(anim) { st.fit = Math.min(W() / MAP_W, H() / MAP_H); st.s = st.fit; clamp(); apply(anim); }
+  function zoomAt(f, cx, cy, anim) {
+    var ns = Math.max(st.fit * 0.9, Math.min(1.6, st.s * f));
+    st.tx = cx - (cx - st.tx) * (ns / st.s); st.ty = cy - (cy - st.ty) * (ns / st.s);
+    st.s = ns; clamp(); apply(anim); st.touched = true;
+  }
+  function hideHint() { if (hint) { hint.style.opacity = '0'; } }
+  function focusKey(key, label) {
+    var p = MAP_POINTS[key]; if (!p) return false;
+    var ns = Math.min(1.1, Math.max(st.fit * 3.4, 0.45));
+    st.s = ns; st.tx = W() / 2 - p[0] * ns; st.ty = H() / 2 - p[1] * ns; clamp();
+    pin.style.left = p[0] + 'px'; pin.style.top = p[1] + 'px'; pin.classList.remove('hidden');
+    pinLbl.textContent = label || key;
+    apply(true); st.touched = true; hideHint();
+    return true;
+  }
+  size(); fit(false);
+  if (focus) {
+    var key = mapKeyForRoom(focus) || (MAP_POINTS[focus] ? focus : null);
+    if (key) setTimeout(function () { focusKey(key, focus); }, 60);
+  }
+  setTimeout(hideHint, 4500);
+
+  // gestures
+  var pts = {};
+  function count() { return Object.keys(pts).length; }
+  wrap.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.zoom')) return;
+    try { wrap.setPointerCapture(e.pointerId); } catch (x) {}
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY }; hideHint();
+  });
+  wrap.addEventListener('pointermove', function (e) {
+    var prev = pts[e.pointerId]; if (!prev) return;
+    var cur = { x: e.clientX, y: e.clientY };
+    if (count() === 1) { st.tx += cur.x - prev.x; st.ty += cur.y - prev.y; clamp(); apply(false); st.touched = true; }
+    else if (count() === 2) {
+      var oid = Object.keys(pts).filter(function (k) { return String(k) !== String(e.pointerId); })[0], o = pts[oid];
+      var d0 = Math.hypot(prev.x - o.x, prev.y - o.y), d1 = Math.hypot(cur.x - o.x, cur.y - o.y);
+      var r = wrap.getBoundingClientRect();
+      if (d0 > 0) zoomAt(d1 / d0, (cur.x + o.x) / 2 - r.left, (cur.y + o.y) / 2 - r.top, false);
+    }
+    pts[e.pointerId] = cur;
+  });
+  function up(e) { delete pts[e.pointerId]; }
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up); wrap.addEventListener('pointerleave', up);
+  wrap.addEventListener('wheel', function (e) {
+    e.preventDefault(); var r = wrap.getBoundingClientRect();
+    zoomAt(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - r.left, e.clientY - r.top, false); hideHint();
+  }, { passive: false });
+  wrap.addEventListener('dblclick', function (e) { var r = wrap.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top, true); });
+  document.getElementById('zIn').onclick = function () { zoomAt(1.5, W() / 2, H() / 2, true); };
+  document.getElementById('zOut').onclick = function () { zoomAt(1 / 1.5, W() / 2, H() / 2, true); };
+  document.getElementById('zFit').onclick = function () { st.touched = false; fit(true); };
+  var onResize = function () {
+    if (!document.body.contains(wrap)) { window.removeEventListener('resize', onResize); return; }
+    size(); var keep = st.touched; st.fit = Math.min(W() / MAP_W, H() / MAP_H); if (!keep) fit(false); else { clamp(); apply(false); }
+  };
+  window.addEventListener('resize', onResize);
+
+  // search
+  var mq = document.getElementById('mq'), box = document.getElementById('msugg');
+  function showSugg() {
+    var list = mapSuggestions(mq.value);
+    if (!mq.value.trim()) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    box.innerHTML = list.length ? list.map(function (it, i) {
+      return '<button class="res" data-i="' + i + '"><span class="rn">' + IC.pin.replace('<svg', '<svg width="16" height="16"') + '</span><span class="rt"><b>' + esc(it.title) + '</b><small>' + esc(it.sub) + '</small></span></button>';
+    }).join('') : '<div class="res" style="cursor:default"><span class="rt"><small>Not found on the plan. Try a room number like 115, A1 or Dorm 3.</small></span></div>';
+    box.querySelectorAll('[data-i]').forEach(function (b) {
+      b.onclick = function () { var it = list[+b.getAttribute('data-i')]; box.classList.add('hidden'); mq.blur(); focusKey(it.key, it.label); };
+    });
+  }
+  mq.addEventListener('input', showSugg);
+  mq.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { var l = mapSuggestions(mq.value); if (l.length) { box.classList.add('hidden'); mq.blur(); focusKey(l[0].key, l[0].label); } }
   });
 }
+function printMap() {
+  doPrint('<div class="pr pr-map">' + prHeader('Resort Floor Plan',
+    '<div class="pr-sub"><span><b>HEAVEN SPPACE RESORT</b> · Villas A–M · Cottage 1 (101–131) · Cottage 2 (201–219) · Dormitories 1–6</span><span>Printed ' + esc(fmtTime(new Date())) + '</span></div>') +
+    '<img src="' + MAP_IMG + '" alt="Floor plan"></div>', 'portrait');
+}
+
+/* ---------- search everything (home) ---------- */
+function homeSearch(q) {
+  q = q.trim().toLowerCase(); var qd = q.replace(/[^\d]/g, '');
+  var d = S.data, res = { rooms: [], people: [], places: [] };
+  if (!q) return res;
+  d.guests.rooms.forEach(function (r) {
+    var hay = [r.room, r.fam, r.mem, r.contactsRaw, r.vehicle, r.remarks].join(' ').toLowerCase();
+    var ok = hay.indexOf(q) >= 0 || (qd.length >= 4 && (r.contactsRaw + ' ' + r.vehicle).replace(/[^\d]/g, '').indexOf(qd) >= 0);
+    if (!ok && q.replace(/[\s-]/g, '').length >= 3) ok = r.vehicle.toLowerCase().replace(/[\s-]/g, '').indexOf(q.replace(/[\s-]/g, '')) >= 0;
+    if (ok) res.rooms.push(r);
+  });
+  ['team', 'porters', 'staff'].forEach(function (k) {
+    d[k].items.forEach(function (p) {
+      var hay = [p.name, p.group, p.phones.join(' '), p.meta.map(function (x) { return x[1]; }).join(' ')].join(' ').toLowerCase();
+      if (hay.indexOf(q) >= 0 || (qd.length >= 4 && p.phones.join('').replace(/[^\d]/g, '').indexOf(qd) >= 0)) res.people.push({ p: p, list: LISTS[k].title });
+    });
+  });
+  Object.keys(MAP_POINTS).forEach(function (k) {
+    if (!/^\d{3}$/.test(k) && !/^Dorm/.test(k) && k.toLowerCase().indexOf(q) >= 0) res.places.push(k);
+  });
+  return res;
+}
+function renderHomeResults() {
+  var box = document.getElementById('hres'); if (!box) return;
+  var q = S.hq || '', r = homeSearch(q);
+  var tiles = document.getElementById('tiles');
+  if (!q.trim()) { box.innerHTML = ''; if (tiles) tiles.classList.remove('hidden'); return; }
+  var h = '';
+  if (r.people.length) {
+    h += '<div class="res-group"><h4>People · ' + r.people.length + '</h4><div class="res-list">' + r.people.slice(0, 10).map(function (x) {
+      var p = x.p, f = p.phones[0];
+      return '<div class="res" style="cursor:default"><span class="rt"><b>' + esc(p.name || '—') + '</b><small>' + esc(x.list + (p.group ? ' · ' + p.group : '') + (f ? ' · ' + f : '')) + '</small></span>' +
+        (f ? '<a class="call" href="' + esc(telHref(f)) + '" aria-label="Call">' + IC.call + '</a><a class="wa" href="' + esc(waHref(f)) + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + IC.wa + '</a>' : '') + '</div>';
+    }).join('') + '</div></div>';
+  }
+  if (r.rooms.length) {
+    h += '<div class="res-group"><h4>Rooms · ' + r.rooms.length + '</h4><div class="res-list">' + r.rooms.slice(0, 8).map(function (x) {
+      var mk = mapKeyForRoom(x.room);
+      return '<div class="res" data-room="' + esc(x.room) + '"><span class="rn">' + esc(x.room) + '</span><span class="rt"><b>' + esc(x.allotted ? x.fam.split('\n')[0] : 'Not allotted yet') + '</b><small>' + esc(sideLabel(x.side) + ' · ' + x.category + (x.checked ? ' · checked in' : '')) + '</small></span>' +
+        (mk ? '<a class="call" style="background:var(--gold-soft);color:var(--maroon)" href="#map:' + encodeURIComponent(x.room) + '" aria-label="Show on map">' + IC.pin + '</a>' : '') + '</div>';
+    }).join('') + '</div>' + (r.rooms.length > 8 ? '<button class="btn btn-ghost" style="margin-top:8px;width:100%" id="moreRooms">See all ' + r.rooms.length + ' rooms in Guest List</button>' : '') + '</div>';
+  }
+  if (r.places.length) {
+    h += '<div class="res-group"><h4>On the floor plan</h4><div class="res-list">' + r.places.slice(0, 6).map(function (k) {
+      return '<a class="res" style="text-decoration:none;width:auto;height:auto;border-radius:0;justify-content:flex-start" href="#map:' + encodeURIComponent(k) + '"><span class="rn">' + IC.pin.replace('<svg', '<svg width="16" height="16"') + '</span><span class="rt"><b>' + esc(k) + '</b><small>Show on map</small></span></a>';
+    }).join('') + '</div></div>';
+  }
+  if (!h) h = '<div class="empty-state" style="padding:24px 10px">Nothing found for “' + esc(q) + '”.</div>';
+  box.innerHTML = h;
+  if (tiles) tiles.classList.add('hidden');
+  box.querySelectorAll('[data-room]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return;
+      S.f = { q: el.getAttribute('data-room'), side: 'All', area: 'All', status: '' }; go('guests');
+    });
+  });
+  var more = document.getElementById('moreRooms');
+  if (more) more.onclick = function () { S.f = { q: q, side: 'All', area: 'All', status: '' }; go('guests'); };
+}
+
+/* ---------- bottom navigation (phones) ---------- */
+function ensureBnav() {
+  var nav = document.getElementById('bnav');
+  if (!nav) {
+    nav = document.createElement('nav'); nav.id = 'bnav'; nav.className = 'bnav'; nav.setAttribute('aria-label', 'Sections');
+    var items = [['home', IC.home, 'Home'], ['guests', IC.guests, 'Guests'], ['team', IC.team, 'Team'], ['porters', IC.porter, 'Porters'], ['staff', IC.buggy, 'Staff'], ['map', IC.map, 'Map']];
+    nav.innerHTML = items.map(function (it) { return '<button data-nav="' + it[0] + '">' + it[1] + '<span>' + it[2] + '</span></button>'; }).join('');
+    document.body.appendChild(nav);
+    nav.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-nav')); }; });
+  }
+  nav.classList.remove('hidden'); document.body.classList.add('has-bnav');
+  nav.querySelectorAll('[data-nav]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-nav') === S.view); });
+}
+function hideBnav() { var nav = document.getElementById('bnav'); if (nav) nav.classList.add('hidden'); document.body.classList.remove('has-bnav'); }
 
 /* ---------- routing & refresh loop ---------- */
 function renderData() {
   if (!S.data) return;
-  if (S.view === 'home') renderHome();
+  if (S.view === 'home') { if (document.activeElement && document.activeElement.id === 'hq') { renderHomeResults(); updateLive(); } else renderHome(); }
+  else if (S.view === 'map') updateLive();
   else if (S.view === 'guests') { renderGuestList(); updateLive(); }
   else if (LISTS[S.view]) { renderPeopleList(); updateLive(); }
 }
 function route() {
   if (!S.pin || !S.data) return;
-  var v = (location.hash || '').replace('#', '');
-  if (v !== 'guests' && !LISTS[v]) v = 'home';
-  var changed = S.view !== v;
+  var raw = (location.hash || '').replace('#', ''), focus = '';
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  var v = raw;
+  if (raw.indexOf('map') === 0) { v = 'map'; focus = raw.slice(4); }
+  if (v !== 'guests' && v !== 'map' && !LISTS[v]) v = 'home';
+  var changed = S.view !== v || v === 'map';
   S.view = v;
+  ensureBnav();
   if (v === 'home') renderHome();
   else if (v === 'guests') renderGuestsShell();
+  else if (v === 'map') renderMapShell(focus);
   else renderPeopleShell(v);
   if (changed) window.scrollTo(0, 0);
 }
