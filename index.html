@@ -642,7 +642,7 @@ function go(v) { if (v === 'home') { if (location.hash) location.hash = ''; else
 function renderHome() {
   var d = S.data, gm = d.guests, rooms = gm.rooms;
   var allotted = rooms.filter(function (r) { return r.allotted; });
-  var checked = allotted.filter(function (r) { return r.checked; }).length;
+  var checked = rooms.filter(function (r) { return r.checked; }).length;
   function n(list, word) { var c = list.items.length; return c ? c + ' ' + word + (c === 1 ? '' : 's') : 'No numbers added yet'; }
   app.innerHTML =
     '<div class="wrap">' +
@@ -657,7 +657,7 @@ function renderHome() {
     '<label class="search home-search">' + IC.search + '<input id="hq" type="search" placeholder="Search anything: guest, room, phone, team, event, place" autocomplete="off" enterkeyhint="search" value="' + esc(S.hq || '') + '"></label>' +
     '<div class="results" id="hres"></div>' +
     '<div class="tiles six" id="tiles">' +
-      tile('guests', IC.guests, 'Guest List', allotted.length + ' of ' + rooms.length + ' rooms allotted' + (gm.hasChecked ? ' · ' + checked + ' checked in' : ''), true) +
+      tile('guests', IC.guests, 'Guest List', rooms.length + ' rooms' + (gm.hasChecked ? ' · ' + checked + ' checked in · ' + (rooms.length - checked) + ' not checked in' : ''), true) +
       flowTile() +
       tile('team', IC.team, 'Event Team', n(d.team, 'contact')) +
       tile('porters', IC.porter, 'Porters', n(d.porters, 'contact')) +
@@ -728,7 +728,7 @@ function filteredRooms() {
   return gm.rooms.filter(function (r) {
     if (f.side !== 'All' && r.side !== f.side) return false;
     if (f.area !== 'All' && r.category !== f.area) return false;
-    if (f.status === 'nci' && (!r.allotted || r.checked)) return false;
+    if (f.status === 'nci' && r.checked) return false;
     if (f.status === 'ci' && !r.checked) return false;
     if (f.status === 'na' && r.allotted) return false;
     if (f.status.indexOf('p:') === 0 && (!r.allotted || isDone(r.ticks[f.status.slice(2)]))) return false;
@@ -758,17 +758,21 @@ function renderGuestList() {
   ac.querySelectorAll('[data-area]').forEach(function (b) { b.onclick = function () { S.f.area = b.getAttribute('data-area'); renderGuestList(); }; });
 
   // stats for the current side/area (ignoring search and status)
-  var scope = gm.rooms.filter(function (r) {
-    return r.allotted && (S.f.side === 'All' || r.side === S.f.side) && (S.f.area === 'All' || r.category === S.f.area);
+  var scopeAll = gm.rooms.filter(function (r) {
+    return (S.f.side === 'All' || r.side === S.f.side) && (S.f.area === 'All' || r.category === S.f.area);
   });
+  var scope = scopeAll.filter(function (r) { return r.allotted; });
   var statDefs = [];
-  if (gm.hasChecked) statDefs.push(['Checked in', function (r) { return r.checked; }]);
   ['Hamper', 'Water Bottle', 'Keys'].forEach(function (k) {
     var t = gm.ticks.filter(function (x) { return norm(x.key) === norm(k); })[0];
     if (t && statDefs.length < 4) statDefs.push([t.label, function (r) { return isDone(r.ticks[t.key]); }]);
   });
-  var html = '<div class="stat"><b>' + scope.length + '</b><span>Rooms allotted</span></div>';
-  statDefs.slice(0, 3).forEach(function (sd) {
+  var html = '<div class="stat"><b>' + scopeAll.length + '</b><span>Rooms</span></div>';
+  if (gm.hasChecked) {
+    var ciN = scopeAll.filter(function (r) { return r.checked; }).length, ciP = scopeAll.length ? Math.round(ciN * 100 / scopeAll.length) : 0;
+    html += '<div class="stat"><b>' + ciN + '<span style="font-size:12px;color:var(--muted);font-weight:500"> / ' + scopeAll.length + '</span></b><span>Checked in · ' + (scopeAll.length - ciN) + ' not</span><div class="bar"><i style="width:' + ciP + '%"></i></div></div>';
+  }
+  statDefs.slice(0, 2).forEach(function (sd) {
     var c = scope.filter(sd[1]).length, pct = scope.length ? Math.round(c * 100 / scope.length) : 0;
     html += '<div class="stat"><b>' + c + '<span style="font-size:12px;color:var(--muted);font-weight:500"> / ' + scope.length + '</span></b><span>' + esc(sd[0]) + '</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
   });
@@ -796,7 +800,7 @@ function cardHtml(r) {
       '<div class="meta"><span class="tag ' + sc + '">' + esc(sideLabel(r.side)) + '</span> ' + esc(r.category) + (occ.length ? ' · ' + esc(occ.join(' · ')) : '') +
         (mapKeyForRoom(r.room) ? ' · <a class="maplink" href="#map:' + encodeURIComponent(r.room) + '">' + IC.pin + 'Map</a>' : '') + '</div>' +
     '</div>' +
-    (gm.hasChecked && r.allotted ? '<span class="ci ' + (r.checked ? 'yes' : 'no') + '">' + (r.checked ? '✓ Checked in' : 'Not checked in') + '</span>' : '') +
+    (gm.hasChecked ? '<span class="ci ' + (r.checked ? 'yes' : 'no') + '">' + (r.checked ? '✓ Checked in' : 'Not checked in') + '</span>' : '') +
     '</div><div class="card-body">';
   if (r.checked && doneNote(r.checkedRaw)) h += '<div class="kv"><span>Check-in</span><b>' + esc(doneNote(r.checkedRaw)) + '</b></div>';
   if (r.mem) h += '<div class="members"><b>Members</b>' + esc(r.mem) + '</div>';
@@ -1526,7 +1530,7 @@ function overviewData() {
     o.areas.push({ key: a, name: AREA_NAME[a] || a, total: rs.length, checked: c, vacant: rs.length - c });
   });
   ['Bride', 'Groom'].forEach(function (sd) {
-    var rs = rooms.filter(function (r) { return r.allotted && r.side === sd; });
+    var rs = rooms.filter(function (r) { return r.side === sd; });
     if (rs.length) o.sides.push({ name: sd + ' side', total: rs.length, checked: rs.filter(function (r) { return r.checked; }).length });
   });
   var tks = ['Itinerary', 'Water Bottle', 'Hamper'].map(function (k) { return gm.ticks.filter(function (t) { return norm(t.key) === norm(k); })[0]; }).filter(Boolean);
