@@ -273,6 +273,35 @@ body.has-bnav #app{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .bnav button{font-size:10px}
 .bnav button svg{width:20px;height:20px}
 
+
+/* ---------- Overview ---------- */
+.ov{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin:18px 0 4px;text-align:left}
+.ov-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ov-h b{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--maroon)}
+.ov-h small{color:var(--muted);font-size:12px}
+.ov-big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ov-big div{background:var(--paper);border-radius:12px;padding:10px 8px;text-align:center}
+.ov-big b{display:block;font-size:24px;line-height:1.1}
+.ov-big span{font-size:11.5px;color:var(--muted)}
+.ov-big .ok b{color:var(--green)}.ov-big .vac b{color:var(--amber)}
+.ov-rows{margin-top:12px;border-top:1px solid var(--line)}
+.ov-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.ov-row .nm{flex:1;font-weight:600}
+.ov-row .v{font-variant-numeric:tabular-nums;color:#4a423c;text-align:right}
+.ov-row .v em{font-style:normal;color:var(--muted)}
+.ov-row .mini{width:64px;height:5px;border-radius:5px;background:var(--line);overflow:hidden;flex:none}
+.ov-row .mini i{display:block;height:100%;background:var(--green)}
+.ov-place{margin-top:10px;font-size:13px;background:var(--green-soft);color:var(--green);border-radius:10px;padding:8px 10px;font-weight:600}
+.ov-place.pending{background:var(--amber-soft);color:#6b4408}
+.ov-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ov-acts .btn{flex:1 1 150px;min-width:0;padding:11px 10px;font-size:14px}
+.btn-wa{background:#1fa855;color:#fff}
+.btn-wa:hover{background:#178a45}
+.ov-acts svg{flex:none}
+@media(max-width:420px){.ov-acts svg{display:none}}
+.btn-wa svg,.ov-acts svg{width:17px;height:17px}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
 /* ---------- Print ---------- */
 @media print{
   html,body{background:#fff}
@@ -624,6 +653,7 @@ function renderHome() {
       liveHtml() +
       '<div class="banner hidden" id="errBanner"></div>' +
     '</div>' +
+    overviewHtml(overviewData()) +
     '<label class="search home-search">' + IC.search + '<input id="hq" type="search" placeholder="Search anything: guest, room, phone, team, event, place" autocomplete="off" enterkeyhint="search" value="' + esc(S.hq || '') + '"></label>' +
     '<div class="results" id="hres"></div>' +
     '<div class="tiles six" id="tiles">' +
@@ -642,6 +672,7 @@ function renderHome() {
   var hq = document.getElementById('hq');
   hq.addEventListener('input', function () { S.hq = hq.value; renderHomeResults(); });
   renderHomeResults();
+  bindOverview();
   document.getElementById('refBtn').onclick = function () { refresh(true); };
   document.getElementById('lockBtn').onclick = function () { logout(''); };
   updateLive();
@@ -1479,10 +1510,102 @@ function printFlow() {
   });
 }
 
+
+/* ---------- overview (home) ---------- */
+IC.copy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+var AREA_EMOJI = { 'Villa': '🏡', 'Cottage 1': '🏠', 'Cottage 2': '🏠', 'Dormitory': '🛏️' };
+var AREA_NAME = { 'Villa': 'Villas', 'Dormitory': 'Dormitories' };
+function overviewData() {
+  var gm = S.data.guests, rooms = gm.rooms;
+  var o = { total: rooms.length, checked: 0, areas: [], sides: [], placement: null };
+  rooms.forEach(function (r) { if (r.checked) o.checked++; });
+  o.vacant = o.total - o.checked;
+  gm.areas.forEach(function (a) {
+    var rs = rooms.filter(function (r) { return r.category === a; });
+    var c = rs.filter(function (r) { return r.checked; }).length;
+    o.areas.push({ key: a, name: AREA_NAME[a] || a, total: rs.length, checked: c, vacant: rs.length - c });
+  });
+  ['Bride', 'Groom'].forEach(function (sd) {
+    var rs = rooms.filter(function (r) { return r.allotted && r.side === sd; });
+    if (rs.length) o.sides.push({ name: sd + ' side', total: rs.length, checked: rs.filter(function (r) { return r.checked; }).length });
+  });
+  var tks = ['Itinerary', 'Water Bottle', 'Hamper'].map(function (k) { return gm.ticks.filter(function (t) { return norm(t.key) === norm(k); })[0]; }).filter(Boolean);
+  if (tks.length) {
+    var al = rooms.filter(function (r) { return r.allotted; });
+    var done = al.filter(function (r) { return tks.every(function (t) { return isDone(r.ticks[t.key]); }); }).length;
+    o.placement = { done: done, total: al.length, label: tks.map(function (t) { return t.label === 'Water Bottle' ? 'Water bottles' : t.label === 'Hamper' ? 'Hampers' : t.label; }).join(' + ') };
+  }
+  return o;
+}
+function overviewStamp() {
+  var d = S.lastOk || new Date();
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toUpperCase();
+}
+function overviewText(o) {
+  var L = ['*Room Status – ' + overviewStamp() + '*', '',
+    '🏨 Total rooms: ' + o.total, '✅ Checked in: ' + o.checked, '🚪 Vacant: ' + o.vacant, ''];
+  o.areas.forEach(function (a) { L.push((AREA_EMOJI[a.key] || '🏠') + ' ' + a.name + ': ' + a.checked + ' checked in · ' + a.vacant + ' vacant (' + a.total + ')'); });
+  L.push('');
+  o.sides.forEach(function (sd) { L.push((/bride/i.test(sd.name) ? '👰 ' : '🤵 ') + sd.name + ': ' + sd.checked + '/' + sd.total + ' checked in'); });
+  if (o.placement) {
+    L.push('');
+    L.push('🎁 ' + o.placement.label + ': ' + (o.placement.done === o.placement.total ? 'placed in all allotted rooms ✅' : 'placed in ' + o.placement.done + '/' + o.placement.total + ' allotted rooms'));
+  }
+  L.push('', 'Live list: ' + location.origin + location.pathname);
+  return L.join('\n');
+}
+function overviewHtml(o) {
+  var h = '<section class="ov" id="overview"><div class="ov-h"><b>Overview</b><small>as of ' + esc(overviewStamp()) + '</small></div>' +
+    '<div class="ov-big"><div><b>' + o.total + '</b><span>Total rooms</span></div><div class="ok"><b>' + o.checked + '</b><span>Checked in</span></div><div class="vac"><b>' + o.vacant + '</b><span>Vacant</span></div></div>' +
+    '<div class="ov-rows">' +
+    o.areas.map(function (a) {
+      var pct = a.total ? Math.round(a.checked * 100 / a.total) : 0;
+      return '<div class="ov-row"><span>' + (AREA_EMOJI[a.key] || '🏠') + '</span><span class="nm">' + esc(a.name) + '</span><span class="mini"><i style="width:' + pct + '%"></i></span><span class="v">' + a.checked + ' in · ' + a.vacant + ' vacant <em>(' + a.total + ')</em></span></div>';
+    }).join('') +
+    o.sides.map(function (sd) {
+      var pct = sd.total ? Math.round(sd.checked * 100 / sd.total) : 0;
+      return '<div class="ov-row"><span>' + (/bride/i.test(sd.name) ? '👰' : '🤵') + '</span><span class="nm">' + esc(sd.name) + '</span><span class="mini"><i style="width:' + pct + '%"></i></span><span class="v">' + sd.checked + '/' + sd.total + ' checked in</span></div>';
+    }).join('') + '</div>' +
+    (o.placement ? '<div class="ov-place' + (o.placement.done === o.placement.total ? '' : ' pending') + '">🎁 ' + esc(o.placement.label) + ': ' +
+      (o.placement.done === o.placement.total ? 'placed in all allotted rooms ✅' : 'placed in ' + o.placement.done + '/' + o.placement.total + ' allotted rooms') + '</div>' : '') +
+    '<div class="ov-acts"><button class="btn btn-ghost" id="ovCopy">' + IC.copy + 'Copy for WhatsApp</button>' +
+    '<a class="btn btn-wa" id="ovWa" target="_blank" rel="noopener" href="#">' + IC.wa + 'Send on WhatsApp</a></div></section>';
+  return h;
+}
+function toast(msg) {
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
+}
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise(function (res, rej) {
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy') ? res() : rej(new Error('copy failed')); } catch (e) { rej(e); } finally { ta.remove(); }
+  });
+}
+function bindOverview() {
+  var cp = document.getElementById('ovCopy'), wa = document.getElementById('ovWa');
+  if (!cp) return;
+  cp.onclick = function () {
+    refresh(true).then(function () {
+      copyText(overviewText(overviewData())).then(function () { toast('Copied. Paste it in the WhatsApp group.'); })
+        .catch(function () { toast('Could not copy. Use “Send on WhatsApp” instead.'); });
+    });
+  };
+  wa.onclick = function () { wa.href = 'https://wa.me/?text=' + encodeURIComponent(overviewText(overviewData())); };
+}
+function updateOverview() {
+  var el = document.getElementById('overview');
+  if (!el || !S.data) return;
+  el.outerHTML = overviewHtml(overviewData());
+  bindOverview();
+}
+
 /* ---------- routing & refresh loop ---------- */
 function renderData() {
   if (!S.data) return;
-  if (S.view === 'home') { if (document.activeElement && document.activeElement.id === 'hq') { renderHomeResults(); updateLive(); } else renderHome(); }
+  if (S.view === 'home') { if (document.activeElement && document.activeElement.id === 'hq') { renderHomeResults(); updateOverview(); updateLive(); } else renderHome(); }
   else if (S.view === 'map') updateLive();
   else if (S.view === 'flow') { renderFlowList(); updateLive(); }
   else if (S.view === 'guests') { renderGuestList(); updateLive(); }
