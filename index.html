@@ -1547,8 +1547,8 @@ function overviewStamp() {
 }
 function overviewText(o) {
   var L = ['*Room Status – ' + overviewStamp() + '*', '',
-    '🏨 Total rooms: ' + o.total, '✅ Checked in: ' + o.checked, '🚪 Vacant: ' + o.vacant, ''];
-  o.areas.forEach(function (a) { L.push((AREA_EMOJI[a.key] || '🏠') + ' ' + a.name + ': ' + a.checked + ' checked in · ' + a.vacant + ' vacant (' + a.total + ')'); });
+    '🏨 Total rooms: ' + o.total, '✅ Checked in: ' + o.checked, '❌ Not checked in: ' + o.vacant, ''];
+  o.areas.forEach(function (a) { L.push((AREA_EMOJI[a.key] || '🏠') + ' ' + a.name + ': ' + a.checked + ' checked in · ' + a.vacant + ' not checked in (' + a.total + ')'); });
   L.push('');
   o.sides.forEach(function (sd) { L.push((/bride/i.test(sd.name) ? '👰 ' : '🤵 ') + sd.name + ': ' + sd.checked + '/' + sd.total + ' checked in'); });
   if (o.placement) {
@@ -1560,11 +1560,11 @@ function overviewText(o) {
 }
 function overviewHtml(o) {
   var h = '<section class="ov" id="overview"><div class="ov-h"><b>Overview</b><small>as of ' + esc(overviewStamp()) + '</small></div>' +
-    '<div class="ov-big"><div><b>' + o.total + '</b><span>Total rooms</span></div><div class="ok"><b>' + o.checked + '</b><span>Checked in</span></div><div class="vac"><b>' + o.vacant + '</b><span>Vacant</span></div></div>' +
+    '<div class="ov-big"><div><b>' + o.total + '</b><span>Total rooms</span></div><div class="ok"><b>' + o.checked + '</b><span>Checked in</span></div><div class="vac"><b>' + o.vacant + '</b><span>Not checked in</span></div></div>' +
     '<div class="ov-rows">' +
     o.areas.map(function (a) {
       var pct = a.total ? Math.round(a.checked * 100 / a.total) : 0;
-      return '<div class="ov-row"><span>' + (AREA_EMOJI[a.key] || '🏠') + '</span><span class="nm">' + esc(a.name) + '</span><span class="mini"><i style="width:' + pct + '%"></i></span><span class="v">' + a.checked + ' in · ' + a.vacant + ' vacant <em>(' + a.total + ')</em></span></div>';
+      return '<div class="ov-row"><span>' + (AREA_EMOJI[a.key] || '🏠') + '</span><span class="nm">' + esc(a.name) + '</span><span class="mini"><i style="width:' + pct + '%"></i></span><span class="v">' + a.checked + ' in · ' + a.vacant + ' not <em>(' + a.total + ')</em></span></div>';
     }).join('') +
     o.sides.map(function (sd) {
       var pct = sd.total ? Math.round(sd.checked * 100 / sd.total) : 0;
