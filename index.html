@@ -1554,7 +1554,22 @@ function overviewText(o) {
     L.push('');
     L.push('🎁 ' + o.placement.label + ': ' + (o.placement.done === o.placement.total ? 'placed in all allotted rooms ✅' : 'placed in ' + o.placement.done + '/' + o.placement.total + ' allotted rooms'));
   }
+  // room numbers by area: not checked in first, then checked in
+  var gm = S.data.guests;
+  function roomLines(wantChecked) {
+    var out = [];
+    gm.areas.forEach(function (ar) {
+      var list = gm.rooms.filter(function (r) { return r.category === ar && r.checked === wantChecked; }).map(function (r) { return r.room; });
+      if (list.length) out.push((AREA_NAME[ar] || ar) + ': ' + list.join(', '));
+    });
+    return out.length ? out : ['None'];
+  }
+  L.push('', '*❌ Not checked in (' + o.vacant + '):*');
+  Array.prototype.push.apply(L, roomLines(false));
+  L.push('', '*✅ Checked in (' + o.checked + '):*');
+  Array.prototype.push.apply(L, roomLines(true));
   L.push('', 'Live list: ' + location.origin + location.pathname);
+  L.push('', 'Thanks & Regards,', 'Hospitality Team', 'A9 Era Events & Entertainments');
   return L.join('\n');
 }
 function overviewHtml(o) {
