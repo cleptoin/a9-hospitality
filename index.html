@@ -693,8 +693,7 @@ function renderGuestsShell() {
     (gm.hasChecked ? '<option value="nci">Not checked in</option><option value="ci">Checked in</option>' : '') +
     gm.ticks.filter(function (t) { return t.group === 'Room setup'; }).map(function (t) {
       return '<option value="p:' + esc(t.key) + '">' + esc(t.label) + ' pending</option>';
-    }).join('') +
-    '<option value="na">Not allotted yet</option>';
+    }).join('');
   app.innerHTML = topbar('Guest List', true) +
     '<div class="wrap">' +
     '<div class="banner hidden" id="errBanner"></div>' +
