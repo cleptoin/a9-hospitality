@@ -235,6 +235,44 @@ body.has-bnav #app{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .map-hint{position:absolute;left:12px;bottom:12px;background:rgba(31,26,23,.72);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;z-index:5;pointer-events:none;transition:opacity .4s}
 .pr-map img{width:100%;max-height:250mm;object-fit:contain;display:block;margin:4mm auto 0}
 
+/* ---------- Event flow ---------- */
+.nownext{display:grid;gap:10px;margin:14px 0 4px}
+.nn{border-radius:14px;padding:14px 16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.nn.now{background:linear-gradient(135deg,#7a1f2b,#9b3343);color:#fff;border:0}
+.nn .lbl{font-size:11px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;opacity:.85;display:flex;align-items:center;gap:6px}
+.nn.now .lbl i{width:8px;height:8px;border-radius:50%;background:#7dfca0;box-shadow:0 0 0 3px rgba(125,252,160,.3)}
+.nn b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;line-height:1.15;margin-top:4px}
+.nn small{display:block;font-size:13px;opacity:.85;margin-top:2px}
+.nn.next .lbl{color:var(--gold)}
+.day-tabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.day-tabs .chip{flex:1 1 auto;text-align:center;padding:9px 10px}
+.day-h{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--maroon);margin:18px 0 8px;display:flex;align-items:baseline;gap:8px}
+.day-h small{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);font-weight:500}
+.tl{position:relative;padding-left:0;margin:0 0 10px}
+.ev{display:grid;grid-template-columns:72px 1fr;gap:24px;position:relative;padding-bottom:12px}
+.ev .tm{text-align:right;font-weight:700;font-size:13.5px;color:var(--ink);padding-top:14px;line-height:1.25}
+.ev .tm small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.ev .bx{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative}
+.ev .bx::before{content:"";position:absolute;left:-17px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--paper)}
+.ev::after{content:"";position:absolute;left:83px;top:30px;bottom:-4px;width:2px;background:var(--line)}
+.ev:last-child::after{display:none}
+.ev .bx b{font-size:16px;display:block}
+.ev .bx .where{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ev .bx p{margin:7px 0 0;font-size:13px;color:#4a423c}
+.ev .badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;margin-bottom:5px}
+.ev.now .bx{border:2px solid var(--maroon)}
+.ev.now .bx::before{background:var(--maroon);box-shadow:0 0 0 3px var(--paper),0 0 0 6px rgba(122,31,43,.25)}
+.ev.now .badge{background:var(--maroon);color:#fff}
+.ev.next .badge{background:var(--gold-soft);color:#8a6a2f}
+.ev.past{opacity:.55}
+.ev.past .badge{background:#eee;color:var(--muted)}
+.forTag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#f1ede7;color:#5b524b}
+.forTag.bride{background:var(--bride-soft);color:var(--bride)}.forTag.groom{background:var(--groom-soft);color:var(--groom)}
+@media(min-width:860px){.tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.six .tile.wide{grid-column:auto}}
+.tile .nextline{display:block;margin-top:4px;font-size:12.5px;color:var(--maroon);font-weight:600}
+.bnav button{font-size:10px}
+.bnav button svg{width:20px;height:20px}
+
 /* ---------- Print ---------- */
 @media print{
   html,body{background:#fff}
@@ -441,7 +479,8 @@ function model(res) {
     guests: guestModel(res.guests || { headers: [], rows: [] }),
     team: peopleModel(res.team || {}, ['department', 'team']),
     porters: peopleModel(res.porters || {}, ['areashift', 'area', 'shift']),
-    staff: peopleModel(res.staff || {}, ['role', 'department'])
+    staff: peopleModel(res.staff || {}, ['role', 'department']),
+    flow: flowModel(res.flow && res.flow.headers && res.flow.headers.length && res.flow.rows && res.flow.rows.length ? res.flow : FLOW_DEFAULT)
   };
 }
 function guestModel(t) {
@@ -585,10 +624,11 @@ function renderHome() {
       liveHtml() +
       '<div class="banner hidden" id="errBanner"></div>' +
     '</div>' +
-    '<label class="search home-search">' + IC.search + '<input id="hq" type="search" placeholder="Search anything: guest, room, phone, team member, place" autocomplete="off" enterkeyhint="search" value="' + esc(S.hq || '') + '"></label>' +
+    '<label class="search home-search">' + IC.search + '<input id="hq" type="search" placeholder="Search anything: guest, room, phone, team, event, place" autocomplete="off" enterkeyhint="search" value="' + esc(S.hq || '') + '"></label>' +
     '<div class="results" id="hres"></div>' +
-    '<div class="tiles" id="tiles">' +
+    '<div class="tiles six" id="tiles">' +
       tile('guests', IC.guests, 'Guest List', allotted.length + ' of ' + rooms.length + ' rooms allotted' + (gm.hasChecked ? ' · ' + checked + ' checked in' : ''), true) +
+      flowTile() +
       tile('team', IC.team, 'Event Team', n(d.team, 'contact')) +
       tile('porters', IC.porter, 'Porters', n(d.porters, 'contact')) +
       tile('staff', IC.buggy, 'Hotel Staff', n(d.staff, 'contact')) +
@@ -605,6 +645,11 @@ function renderHome() {
   document.getElementById('refBtn').onclick = function () { refresh(true); };
   document.getElementById('lockBtn').onclick = function () { logout(''); };
   updateLive();
+}
+function flowTile() {
+  var st = flowStatus(S.data.flow), e = st.now[0] || st.next;
+  var line = st.now.length ? 'Now: ' + st.now.map(function (x) { return x.title; }).join(' · ') : st.next ? 'Next: ' + st.next.title + ' · ' + st.next.time : 'All events complete';
+  return '<button class="tile wide" data-go="flow"><span class="ic">' + IC.flow + '</span><span><b>Event Flow</b><small>' + S.data.flow.events.length + ' events · 2 days</small><span class="nextline">' + esc(line) + '</span></span></button>';
 }
 function tile(v, icon, title, sub, wide) {
   return '<button class="tile' + (wide ? ' wide' : '') + '" data-go="' + v + '"><span class="ic">' + icon + '</span><span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span></button>';
@@ -1233,6 +1278,7 @@ function homeSearch(q) {
   Object.keys(MAP_POINTS).forEach(function (k) {
     if (!/^\d{3}$/.test(k) && !/^Dorm/.test(k) && k.toLowerCase().indexOf(q) >= 0) res.places.push(k);
   });
+  res.events = d.flow.events.filter(function (e) { return [e.title, e.venue, e.who, e.details, e.time].join(' ').toLowerCase().indexOf(q) >= 0; });
   return res;
 }
 function renderHomeResults() {
@@ -1254,6 +1300,11 @@ function renderHomeResults() {
       return '<div class="res" data-room="' + esc(x.room) + '"><span class="rn">' + esc(x.room) + '</span><span class="rt"><b>' + esc(x.allotted ? x.fam.split('\n')[0] : 'Not allotted yet') + '</b><small>' + esc(sideLabel(x.side) + ' · ' + x.category + (x.checked ? ' · checked in' : '')) + '</small></span>' +
         (mk ? '<a class="call" style="background:var(--gold-soft);color:var(--maroon)" href="#map:' + encodeURIComponent(x.room) + '" aria-label="Show on map">' + IC.pin + '</a>' : '') + '</div>';
     }).join('') + '</div>' + (r.rooms.length > 8 ? '<button class="btn btn-ghost" style="margin-top:8px;width:100%" id="moreRooms">See all ' + r.rooms.length + ' rooms in Guest List</button>' : '') + '</div>';
+  }
+  if (r.events.length) {
+    h += '<div class="res-group"><h4>Event flow · ' + r.events.length + '</h4><div class="res-list">' + r.events.slice(0, 6).map(function (e) {
+      return '<a class="res" style="text-decoration:none;width:auto;height:auto;border-radius:0;justify-content:flex-start" href="#flow"><span class="rn" style="min-width:64px;font-size:12.5px">' + esc(e.time.split(/\s*(?:–|-)\s*/)[0]) + '</span><span class="rt"><b>' + esc(e.title) + '</b><small>' + esc(e.dayTxt + (e.venue ? ' · ' + e.venue : '')) + '</small></span></a>';
+    }).join('') + '</div></div>';
   }
   if (r.places.length) {
     h += '<div class="res-group"><h4>On the floor plan</h4><div class="res-list">' + r.places.slice(0, 6).map(function (k) {
@@ -1278,7 +1329,7 @@ function ensureBnav() {
   var nav = document.getElementById('bnav');
   if (!nav) {
     nav = document.createElement('nav'); nav.id = 'bnav'; nav.className = 'bnav'; nav.setAttribute('aria-label', 'Sections');
-    var items = [['home', IC.home, 'Home'], ['guests', IC.guests, 'Guests'], ['team', IC.team, 'Team'], ['porters', IC.porter, 'Porters'], ['staff', IC.buggy, 'Staff'], ['map', IC.map, 'Map']];
+    var items = [['home', IC.home, 'Home'], ['guests', IC.guests, 'Guests'], ['flow', IC.flow, 'Flow'], ['team', IC.team, 'Team'], ['porters', IC.porter, 'Porters'], ['staff', IC.buggy, 'Staff'], ['map', IC.map, 'Map']];
     nav.innerHTML = items.map(function (it) { return '<button data-nav="' + it[0] + '">' + it[1] + '<span>' + it[2] + '</span></button>'; }).join('');
     document.body.appendChild(nav);
     nav.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-nav')); }; });
@@ -1288,11 +1339,152 @@ function ensureBnav() {
 }
 function hideBnav() { var nav = document.getElementById('bnav'); if (nav) nav.classList.add('hidden'); document.body.classList.remove('has-bnav'); }
 
+
+/* ---------- event flow ---------- */
+var FLOW_DEFAULT = { headers: ["Date", "Time", "Event", "Venue", "For", "Details"], rows: [["13 Dec 2026", "9:00 AM", "Guest Welcome & Check-in", "Welcome gate & help desk", "All guests", "Dhol welcome, chandan–kumkum tilak at the welcome gate, room check-in at the help desk"], ["13 Dec 2026", "1:00 PM – 4:00 PM", "Raas Utsav (Haldi · Flower Holi)", "Mini Heritage Lawn", "All guests", "Live music, flower-petal Holi, Radha Krishna themed entry, bride & groom performance plus a surprise performance"], ["13 Dec 2026", "3:30 PM – 6:00 PM", "Mayra", "Elegant Hall", "Groom side", "Live musical Mayra; groom’s mother’s entry with decorative chunari"], ["13 Dec 2026", "4:00 PM", "Telan", "Golden Royal Hall", "Bride side", "Function with music setup"], ["13 Dec 2026", "4:00 PM onwards", "Sundowner Pool Party", "Pool side", "Bride side", "Evening pool party with DJ; customised T-shirt display"], ["13 Dec 2026", "8:00 PM", "Sangeet Night", "Main Lawn", "All guests", "Bride & groom entry from the main stage, anchor, LED screen, DJ, cake cutting, special effects and gas-balloon surprise"], ["13 Dec 2026", "1:00 AM (after midnight)", "After Party", "Pool side hall area", "All guests", "DJ night"], ["14 Dec 2026", "7:00 AM", "Breakfast", "Party Lawn (dome area)", "All guests", "Breakfast for all guests"], ["14 Dec 2026", "10:00 AM", "Safa Bandhai", "Main lobby area", "Both families", "Safa tying for family members"], ["14 Dec 2026", "10:30 AM", "Baraat", "Main lobby area", "Groom side", "Dhol team, groom’s ghodi, DJ on wheels"], ["14 Dec 2026", "12:30 PM", "Baraat Swagat", "Toran Gate", "All guests", "Baraat welcome and toran ritual"], ["14 Dec 2026", "1:00 PM", "Varmala", "Lotus Lawn", "All guests", "Bride’s solo entry on a flower pathway, varmala exchange, flower special effects, akshada potlis"], ["14 Dec 2026", "1:30 PM", "Phere", "Heritage Lawn", "All guests", "Phere ceremony; water coolers and paan-flower arrangements at the venue"], ["14 Dec 2026", "After Phere", "Saptapadi", "Heritage Lawn", "All guests", "Saptapadi ritual with rose-petal shower for the couple"], ["14 Dec 2026", "7:30 PM", "Reception & Varmala", "Main Lawn", "All guests", "Grand themed entry with projection mapping, reception varmala, stage special effects; queue managers for the entry"]] };
+IC.flow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h3M7.5 17h6"/></svg>';
+var MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function parseDay(t) {
+  var m = String(t || '').match(/(\d{1,2})\s*([A-Za-z]{3})[a-z]*\.?\s*(\d{4})?/);
+  if (!m || MONTHS[m[2].toLowerCase()] == null) return null;
+  return new Date(+(m[3] || new Date().getFullYear()), MONTHS[m[2].toLowerCase()], +m[1]);
+}
+function parseClock(t) {
+  var m = String(t || '').match(/(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?\s*[Mm]/);
+  if (!m) return null;
+  var h = +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0);
+  return { h: h, m: +(m[2] || 0) };
+}
+function flowModel(t) {
+  var H = (t.headers || []).map(norm);
+  function ix(k) { return H.indexOf(k); }
+  var di = ix('date'), ti = ix('time'), ei = ix('event'), vi = ix('venue'), fi = ix('for'), xi = ix('details');
+  if (ei < 0) return { events: [], days: [] };
+  var prevStart = null;
+  var evs = (t.rows || []).map(function (r, n) {
+    function g(i) { return i >= 0 ? String(r[i] == null ? '' : r[i]).trim() : ''; }
+    var day = parseDay(g(di)), timeTxt = g(ti), parts = timeTxt.split(/\s*(?:–|-|to)\s*/i);
+    var c1 = parseClock(parts[0]), c2 = parts.length > 1 ? parseClock(parts[1]) : null;
+    var start = null, end = null;
+    if (day && c1) {
+      start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), c1.h, c1.m);
+      if (c1.h < 5) start = new Date(start.getTime() + 864e5); // after midnight belongs to the next calendar day
+      if (c2) { end = new Date(day.getFullYear(), day.getMonth(), day.getDate(), c2.h, c2.m); if (end <= start) end = new Date(end.getTime() + 864e5); }
+    } else if (prevStart) start = new Date(prevStart.getTime() + 60000);
+    if (start) prevStart = start;
+    return { n: n, dayTxt: g(di), day: day, time: timeTxt, title: g(ei), venue: g(vi), who: g(fi), details: g(xi), start: start, end: end };
+  }).filter(function (e) { return e.title; });
+  // an event without an end runs until the next event starts (max 3 hours)
+  var timed = evs.filter(function (e) { return e.start; }).sort(function (a, b) { return a.start - b.start; });
+  timed.forEach(function (e, i) {
+    if (!e.end) {
+      var nx = timed.slice(i + 1).filter(function (x) { return x.start > e.start; })[0];
+      var cap = new Date(e.start.getTime() + 3 * 36e5);
+      e.end = nx && nx.start < cap ? nx.start : cap;
+    }
+  });
+  var days = [];
+  evs.forEach(function (e) { if (days.indexOf(e.dayTxt) < 0) days.push(e.dayTxt); });
+  return { events: evs, days: days, timed: timed };
+}
+function flowStatus(fm) {
+  var now = Date.now(), cur = [], next = null;
+  fm.timed.forEach(function (e) {
+    if (e.start <= now && now < e.end) cur.push(e);
+    else if (e.start > now && !next) next = e;
+  });
+  return { now: cur, next: next };
+}
+function evState(e, st) {
+  if (!e.start) return '';
+  if (st.now.indexOf(e) >= 0) return 'now';
+  if (st.next === e) return 'next';
+  return e.end && e.end <= Date.now() ? 'past' : '';
+}
+function venueMapKey(v) {
+  v = String(v || '').toLowerCase();
+  if (/mini\s*heritage/.test(v)) return null;
+  if (/lotus/.test(v)) return 'Lotus Lawn';
+  if (/golden\s*royal/.test(v)) return 'Golden Royal';
+  if (/elegant/.test(v)) return 'The Elegant';
+  if (/party\s*lawn/.test(v)) return 'Party Lawn';
+  if (/heritage/.test(v)) return 'Heritage Lawn';
+  if (/pool/.test(v)) return 'Swimming Pool';
+  return null;
+}
+function dayLabel(d, i, short) {
+  var dd = d ? d.toLocaleDateString('en-IN', short ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  return 'Day ' + (i + 1) + (dd ? ' · ' + dd : '');
+}
+function forClass(w) { w = String(w || '').toLowerCase(); return /bride/.test(w) ? 'bride' : /groom/.test(w) ? 'groom' : ''; }
+function nnCard(kind, e) {
+  if (!e) return '';
+  return '<div class="nn ' + kind + '"><div class="lbl">' + (kind === 'now' ? '<i></i>Happening now' : 'Up next') + '</div><b>' + esc(e.title) + '</b>' +
+    '<small>' + esc(e.time + (e.venue ? ' · ' + e.venue : '') + (e.who ? ' · ' + e.who : '')) + '</small></div>';
+}
+function renderFlowShell() {
+  app.innerHTML = topbar('Event Flow', true) + '<div class="wrap"><div class="banner hidden" id="errBanner"></div><div id="flowBody" style="padding-bottom:30px"></div></div>';
+  bindGo();
+  document.getElementById('printBtn').onclick = printFlow;
+  renderFlowList(); updateLive();
+}
+function renderFlowList() {
+  var el = document.getElementById('flowBody'); if (!el) return;
+  var fm = S.data.flow, st = flowStatus(fm);
+  if (!fm.events.length) { el.innerHTML = '<div class="empty-state">No events yet. Add them in the “Event Flow” tab of the sheet.</div>'; return; }
+  var h = '<div class="nownext">' + st.now.map(function (e) { return nnCard('now', e); }).join('') + nnCard('next', st.next) + '</div>';
+  if (!st.now.length && !st.next) h = '<div class="nownext"><div class="nn"><div class="lbl">Schedule</div><b>All events are complete</b><small>Thank you, team!</small></div></div>';
+  if (fm.days.length > 1) {
+    if (!S.flowDay || fm.days.indexOf(S.flowDay) < 0) {
+      var cur = (st.now[0] || st.next || {}).dayTxt;
+      S.flowDay = cur && fm.days.indexOf(cur) >= 0 ? cur : 'all';
+    }
+    h += '<div class="day-tabs"><button class="chip' + (S.flowDay === 'all' ? ' on' : '') + '" data-day="all">Both days</button>' +
+      fm.days.map(function (d, i) {
+        var ev = fm.events.filter(function (e) { return e.dayTxt === d; })[0];
+        return '<button class="chip' + (S.flowDay === d ? ' on' : '') + '" data-day="' + esc(d) + '">' + esc(dayLabel(ev && ev.day, i, true)) + '</button>';
+      }).join('') + '</div>';
+  }
+  fm.days.forEach(function (d, i) {
+    if (fm.days.length > 1 && S.flowDay !== 'all' && S.flowDay !== d) return;
+    var list = fm.events.filter(function (e) { return e.dayTxt === d; });
+    h += '<div class="day-h">' + esc(dayLabel(list[0] && list[0].day, i)) + '<small>' + list.length + ' events</small></div><div class="tl">' +
+      list.map(function (e) {
+        var s = evState(e, st), mk = venueMapKey(e.venue);
+        var tparts = e.time.split(/\s*(?:–|-)\s*/);
+        return '<div class="ev ' + s + '"><div class="tm">' + esc(tparts[0]) + (tparts[1] ? '<small>to ' + esc(tparts[1]) + '</small>' : '') + '</div><div class="bx">' +
+          (s ? '<span class="badge">' + (s === 'now' ? 'Happening now' : s === 'next' ? 'Up next' : 'Done') + '</span>' : '') +
+          '<b>' + esc(e.title) + '</b>' +
+          '<div class="where">' + (e.venue ? '<span>' + esc(e.venue) + '</span>' : '') + (e.who ? '<span class="forTag ' + forClass(e.who) + '">' + esc(e.who) + '</span>' : '') +
+            (mk ? '<a class="maplink" href="#map:' + encodeURIComponent(mk) + '">' + IC.pin + 'Map</a>' : '') + '</div>' +
+          (e.details ? '<p>' + esc(e.details) + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>';
+  });
+  el.innerHTML = h;
+  el.querySelectorAll('[data-day]').forEach(function (b) { b.onclick = function () { S.flowDay = b.getAttribute('data-day'); renderFlowList(); }; });
+}
+function printFlow() {
+  refresh(true).then(function () {
+    var fm = S.data.flow;
+    var head = '<thead><tr><th style="width:15%">Time</th><th style="width:22%">Event</th><th style="width:18%">Venue</th><th style="width:11%">For</th><th>Details</th></tr></thead>';
+    var body = fm.days.map(function (d, i) {
+      var list = fm.events.filter(function (e) { return e.dayTxt === d; });
+      return '<tr class="band"><td colspan="5">' + esc(dayLabel(list[0] && list[0].day, i)) + '<small>' + list.length + ' events</small></td></tr>' +
+        list.map(function (e) {
+          return '<tr><td><b>' + esc(e.time) + '</b></td><td class="nm">' + esc(e.title) + '</td><td>' + esc(e.venue) + '</td><td>' + esc(e.who) + '</td><td class="ml">' + esc(e.details) + '</td></tr>';
+        }).join('');
+    }).join('');
+    doPrint('<div class="pr pr-people pr-flow">' + prHeader('Event Flow', '<div class="pr-sub"><span><b>' + fm.events.length + ' EVENTS</b> · ' + esc(CONFIG.dates) + '</span><span>' + esc(asOf()) + '</span></div>') +
+      '<table>' + head + '<tbody>' + body + '</tbody></table></div>', 'portrait');
+  });
+}
+
 /* ---------- routing & refresh loop ---------- */
 function renderData() {
   if (!S.data) return;
   if (S.view === 'home') { if (document.activeElement && document.activeElement.id === 'hq') { renderHomeResults(); updateLive(); } else renderHome(); }
   else if (S.view === 'map') updateLive();
+  else if (S.view === 'flow') { renderFlowList(); updateLive(); }
   else if (S.view === 'guests') { renderGuestList(); updateLive(); }
   else if (LISTS[S.view]) { renderPeopleList(); updateLive(); }
 }
@@ -1302,19 +1494,21 @@ function route() {
   try { raw = decodeURIComponent(raw); } catch (e) {}
   var v = raw;
   if (raw.indexOf('map') === 0) { v = 'map'; focus = raw.slice(4); }
-  if (v !== 'guests' && v !== 'map' && !LISTS[v]) v = 'home';
+  if (v !== 'guests' && v !== 'map' && v !== 'flow' && !LISTS[v]) v = 'home';
   var changed = S.view !== v || v === 'map';
   S.view = v;
   ensureBnav();
   if (v === 'home') renderHome();
   else if (v === 'guests') renderGuestsShell();
   else if (v === 'map') renderMapShell(focus);
+  else if (v === 'flow') renderFlowShell();
   else renderPeopleShell(v);
   if (changed) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 setInterval(function () { if (S.pin && !document.hidden) refresh(false); }, CONFIG.REFRESH_SECONDS * 1000);
 setInterval(updateLive, 5000);
+setInterval(function () { if (S.view === 'flow' && S.data) renderFlowList(); }, 60000);
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && S.pin && (!S.lastOk || Date.now() - S.lastOk > 15000)) refresh(false);
 });
