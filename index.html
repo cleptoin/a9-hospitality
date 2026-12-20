@@ -302,6 +302,54 @@ body.has-bnav #app{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .btn-wa svg,.ov-acts svg{width:17px;height:17px}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 
+/* ---------- Departments ---------- */
+.dsec{margin:6px 0 22px}
+.dsec-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+.dsec-h b{font-family:"Cormorant Garamond",serif;font-size:24px;color:var(--maroon)}
+.dsec-h small{color:var(--muted);font-size:12.5px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:860px){.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dtile{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:left;box-shadow:var(--shadow);min-width:0}
+.dtile:hover{border-color:var(--gold)}
+.dic{width:40px;height:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dic svg{width:22px;height:22px}
+.dtx{flex:1;min-width:0}
+.dtx b{display:block;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.dtx small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.dbar{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}
+.dbar.big{height:6px;margin-top:8px}
+.dbar i{display:block;height:100%}
+.dsum{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 4px;box-shadow:var(--shadow)}
+.dsum-top{display:flex;gap:12px;align-items:center}
+.dsum-top b{font-size:17px;display:block}
+.dsum-top small{color:var(--muted);font-size:12.5px}
+.dcards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:6px}
+@media(min-width:760px){.dcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1120px){.dcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dcard{background:#fff;border:1px solid var(--line);border-left:4px solid #d6cfc5;border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.dcard.k-done{border-left-color:var(--green)}.dcard.k-progress{border-left-color:#2c5d9e}.dcard.k-pending{border-left-color:var(--amber)}.dcard.k-bad{border-left-color:#b3261e}
+.dcard-h{display:flex;gap:10px;align-items:flex-start;padding:12px 12px 6px}
+.dct{flex:1;min-width:0}
+.dct b{display:block;font-size:15.5px;line-height:1.3}
+.dct small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.dtime{display:inline-block;font-size:11.5px;font-weight:700;color:var(--maroon);background:var(--gold-soft);border-radius:6px;padding:2px 7px;margin-bottom:4px}
+.dst{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.dst.k-done{background:var(--green-soft);color:var(--green)}.dst.k-progress{background:var(--groom-soft);color:#2c5d9e}.dst.k-pending{background:var(--amber-soft);color:#8a5a0e}.dst.k-bad{background:#fbe0e3;color:#b3261e}
+.dcard-b{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.dlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.dchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;cursor:pointer}
+.dchip svg{width:14px;height:14px;color:var(--maroon)}
+.dlink-t{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dqty{font-size:13px;color:#4a423c}
+.dmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#3a332e}
+.dmeta em{font-style:normal;color:var(--muted);margin-right:5px}
+.downer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}
+.downer span{flex:1;min-width:0}
+.downer em{font-style:normal;color:var(--muted);font-size:12px}
+.downer a{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.downer a svg{width:17px;height:17px}
+.downer a.call{background:var(--green-soft);color:var(--green)}.downer a.wa{background:#e2f6ea;color:#1b8a4b}
+
 /* ---------- Print ---------- */
 @media print{
   html,body{background:#fff}
@@ -509,7 +557,8 @@ function model(res) {
     team: peopleModel(res.team || {}, ['department', 'team']),
     porters: peopleModel(res.porters || {}, ['areashift', 'area', 'shift']),
     staff: peopleModel(res.staff || {}, ['role', 'department']),
-    flow: flowModel(res.flow && res.flow.headers && res.flow.headers.length && res.flow.rows && res.flow.rows.length ? res.flow : FLOW_DEFAULT)
+    flow: flowModel(res.flow && res.flow.headers && res.flow.headers.length && res.flow.rows && res.flow.rows.length ? res.flow : FLOW_DEFAULT),
+    depts: deptsFrom(res)
   };
 }
 function guestModel(t) {
@@ -664,11 +713,12 @@ function renderHome() {
       tile('staff', IC.buggy, 'Hotel Staff', n(d.staff, 'contact')) +
       tile('map', IC.map, 'Floor Plan', 'Heaven Sppace · find any room') +
     '</div>' +
+    deptsSectionHtml() +
     '<div class="home-foot">' +
       '<button class="btn btn-ghost" id="refBtn">' + IC.refresh.replace('<svg', '<svg width="16" height="16"') + 'Refresh now</button>' +
       '<button class="btn btn-ghost" id="lockBtn">' + IC.lock.replace('<svg', '<svg width="16" height="16"') + 'Lock</button>' +
     '</div></div>';
-  bindGo();
+  bindGo(); bindDeptTiles();
   var hq = document.getElementById('hq');
   hq.addEventListener('input', function () { S.hq = hq.value; renderHomeResults(); });
   renderHomeResults();
@@ -1312,6 +1362,10 @@ function homeSearch(q) {
   Object.keys(MAP_POINTS).forEach(function (k) {
     if (!/^\d{3}$/.test(k) && !/^Dorm/.test(k) && k.toLowerCase().indexOf(q) >= 0) res.places.push(k);
   });
+  res.dept = [];
+  (d.depts || []).forEach(function (dp) {
+    dp.items.forEach(function (x) { if (x.raw.join(' ').toLowerCase().indexOf(q) >= 0) res.dept.push({ d: dp, x: x }); });
+  });
   res.events = d.flow.events.filter(function (e) { return [e.title, e.venue, e.who, e.details, e.time].join(' ').toLowerCase().indexOf(q) >= 0; });
   return res;
 }
@@ -1335,6 +1389,11 @@ function renderHomeResults() {
         (mk ? '<a class="call" style="background:var(--gold-soft);color:var(--maroon)" href="#map:' + encodeURIComponent(x.room) + '" aria-label="Show on map">' + IC.pin + '</a>' : '') + '</div>';
     }).join('') + '</div>' + (r.rooms.length > 8 ? '<button class="btn btn-ghost" style="margin-top:8px;width:100%" id="moreRooms">See all ' + r.rooms.length + ' rooms in Guest List</button>' : '') + '</div>';
   }
+  if (r.dept.length) {
+    h += '<div class="res-group"><h4>Departments · ' + r.dept.length + '</h4><div class="res-list">' + r.dept.slice(0, 8).map(function (o) {
+      return '<button class="res" data-dsearch="' + esc(o.d.name) + '"><span class="rn" style="color:' + o.d.color + '">' + o.d.icon.replace('<svg', '<svg width="18" height="18"') + '</span><span class="rt"><b>' + esc(o.x.title) + '</b><small>' + esc(o.d.name + (o.x.status ? ' · ' + o.x.status : '') + (o.x.time ? ' · ' + o.x.time : '') + (o.x.room ? ' · Room ' + o.x.room : '')) + '</small></span></button>';
+    }).join('') + '</div></div>';
+  }
   if (r.events.length) {
     h += '<div class="res-group"><h4>Event flow · ' + r.events.length + '</h4><div class="res-list">' + r.events.slice(0, 6).map(function (e) {
       return '<a class="res" style="text-decoration:none;width:auto;height:auto;border-radius:0;justify-content:flex-start" href="#flow"><span class="rn" style="min-width:64px;font-size:12.5px">' + esc(e.time.split(/\s*(?:–|-)\s*/)[0]) + '</span><span class="rt"><b>' + esc(e.title) + '</b><small>' + esc(e.dayTxt + (e.venue ? ' · ' + e.venue : '')) + '</small></span></a>';
@@ -1348,6 +1407,9 @@ function renderHomeResults() {
   if (!h) h = '<div class="empty-state" style="padding:24px 10px">Nothing found for “' + esc(q) + '”.</div>';
   box.innerHTML = h;
   if (tiles) tiles.classList.add('hidden');
+  box.querySelectorAll('[data-dsearch]').forEach(function (b) {
+    b.onclick = function () { var nm = b.getAttribute('data-dsearch'); S.dq[nm] = { q: q, status: '' }; go('dept:' + nm); };
+  });
   box.querySelectorAll('[data-room]').forEach(function (el) {
     el.addEventListener('click', function (e) {
       if (e.target.closest('a')) return;
@@ -1363,13 +1425,14 @@ function ensureBnav() {
   var nav = document.getElementById('bnav');
   if (!nav) {
     nav = document.createElement('nav'); nav.id = 'bnav'; nav.className = 'bnav'; nav.setAttribute('aria-label', 'Sections');
-    var items = [['home', IC.home, 'Home'], ['guests', IC.guests, 'Guests'], ['flow', IC.flow, 'Flow'], ['team', IC.team, 'Team'], ['porters', IC.porter, 'Porters'], ['staff', IC.buggy, 'Staff'], ['map', IC.map, 'Map']];
+    var items = [['home', IC.home, 'Home'], ['guests', IC.guests, 'Guests'], ['flow', IC.flow, 'Flow'], ['depts', IC.grid, 'Depts'], ['team', IC.team, 'Team'], ['map', IC.map, 'Map']];
     nav.innerHTML = items.map(function (it) { return '<button data-nav="' + it[0] + '">' + it[1] + '<span>' + it[2] + '</span></button>'; }).join('');
     document.body.appendChild(nav);
     nav.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-nav')); }; });
   }
   nav.classList.remove('hidden'); document.body.classList.add('has-bnav');
-  nav.querySelectorAll('[data-nav]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-nav') === S.view); });
+  nav.querySelectorAll('[data-nav]').forEach(function (b) { var v = String(S.view || ''); if (v.indexOf('dept:') === 0) v = 'depts'; if (v === 'porters' || v === 'staff' || v === 'hotelstaff') v = 'team';
+  b.classList.toggle('on', b.getAttribute('data-nav') === v); });
 }
 function hideBnav() { var nav = document.getElementById('bnav'); if (nav) nav.classList.add('hidden'); document.body.classList.remove('has-bnav'); }
 
@@ -1620,12 +1683,267 @@ function updateOverview() {
   bindOverview();
 }
 
+
+/* ---------- departments (any extra tab in the sheet) ---------- */
+var CORE_TABS = ['guests', 'eventflow', 'eventteam', 'porters', 'hotelstaff'];
+IC.truck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2z"/><path d="M13 9h4l4 4v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>';
+IC.box = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l9-4.5 9 4.5v9l-9 4.5-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></svg>';
+IC.stage = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9M20 21V9M2 9h20"/><path d="M5 9c0-3 3-5 7-5s7 2 7 5"/><path d="M8 21v-4h8v4"/></svg>';
+IC.food = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8a2 2 0 0 0 2 2v10M10 2v8a2 2 0 0 1-2 2M8 2v6"/><path d="M17 22V2c-2 1.5-3 4-3 8h3"/></svg>';
+IC.bell = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16H6l1.5-2V10a4.5 4.5 0 0 1 9 0v4z"/><path d="M10 19a2 2 0 0 0 4 0M3 20h18"/></svg>';
+IC.bed = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>';
+IC.clip = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/></svg>';
+IC.grid = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>';
+function deptLook(name) {
+  var n = norm(name);
+  if (/logist|transport|travel/.test(n)) return { icon: IC.truck, color: '#2c5d9e' };
+  if (/material|inventor|store/.test(n)) return { icon: IC.box, color: '#a86a12' };
+  if (/product|decor|stage|sound/.test(n)) return { icon: IC.stage, color: '#5b3a8c' };
+  if (/fb|food|beverage|catering|kitchen/.test(n)) return { icon: IC.food, color: '#2f7d4f' };
+  if (/request|housekeep|helpdesk/.test(n)) return { icon: IC.bell, color: '#b23a55' };
+  if (/bed/.test(n)) return { icon: IC.bed, color: '#2c5d9e' };
+  return { icon: IC.clip, color: '#7a1f2b' };
+}
+function statusKind(v) {
+  v = String(v || '').trim().toLowerCase();
+  if (!v) return 'none';
+  if (/delay|cancel|issue|problem|fail|missing/.test(v)) return 'bad';
+  if (/^(✓\s*)?(done|served|delivered|placed|ready|completed?|closed|arrived|received|ok|yes|true)\b/.test(v) || /✓/.test(v)) return 'done';
+  if (/progress|on the way|ongoing|started|running/.test(v)) return 'progress';
+  return 'pending';
+}
+function cleanLabel(h) { return String(h || '').replace(/\s*\(auto\)\s*/i, '').trim(); }
+function deptModel(t) {
+  var H = (t.headers || []).map(function (h) { return norm(cleanLabel(h)); });
+  function find(keys) { for (var k = 0; k < keys.length; k++) { var i = H.indexOf(keys[k]); if (i >= 0) return i; } return -1; }
+  var ix = {
+    title: find(['item', 'task', 'mealservice', 'request', 'trip', 'activity', 'name', 'room']),
+    status: find(['status']), owner: find(['owner', 'assignedto', 'incharge']), room: find(['room']),
+    guest: H.findIndex ? H.findIndex(function (h) { return /^guest/.test(h); }) : -1,
+    event: find(['event']), date: find(['date']), time: find(['time']), venue: find(['venue']),
+    from: find(['from']), to: find(['to']), category: find(['category', 'type']),
+    req: find(['required']), del: find(['delivered']), placed: find(['placedused', 'placed', 'used'])
+  };
+  if (ix.title < 0) { for (var c = 0; c < H.length; c++) { if (c !== ix.date && c !== ix.time) { ix.title = c; break; } } }
+  var used = {}; Object.keys(ix).forEach(function (k) { if (ix[k] >= 0) used[ix[k]] = 1; });
+  var items = (t.rows || []).map(function (r, n) {
+    function g(i) { return i >= 0 ? String(r[i] == null ? '' : r[i]).trim() : ''; }
+    var meta = [];
+    (t.headers || []).forEach(function (h, i) { if (!used[i] && g(i) && g(i) !== 'FALSE') meta.push([cleanLabel(h), g(i)]); });
+    return {
+      n: n, title: g(ix.title), status: g(ix.status), kind: statusKind(g(ix.status)), owner: g(ix.owner), room: g(ix.room),
+      guest: g(ix.guest), event: g(ix.event), date: g(ix.date), time: g(ix.time), venue: g(ix.venue), from: g(ix.from), to: g(ix.to),
+      category: g(ix.category), req: g(ix.req), del: g(ix.del), placed: g(ix.placed), meta: meta, raw: r
+    };
+  }).filter(function (x) {
+    var first = String(x.raw[0] == null ? '' : x.raw[0]).trim().toUpperCase();
+    return (x.title || x.room || x.status) && first !== 'TOTAL' && first !== 'GRAND TOTAL';
+  });
+  if (ix.title >= 0 && ix.title === ix.room) items.forEach(function (x) { x.title = 'Room ' + x.room; });
+  var groupBy = ix.date >= 0 ? 'date' : ix.category >= 0 ? 'category' : '';
+  var statuses = [];
+  items.forEach(function (x) { if (x.status && statuses.indexOf(x.status) < 0) statuses.push(x.status); });
+  var look = deptLook(t.name);
+  return {
+    name: t.name, headers: t.headers || [], ix: ix, items: items, groupBy: groupBy, statuses: statuses,
+    hasStatus: ix.status >= 0, done: items.filter(function (x) { return x.kind === 'done'; }).length,
+    bad: items.filter(function (x) { return x.kind === 'bad'; }).length, icon: look.icon, color: look.color
+  };
+}
+function deptsFrom(res) {
+  if (!res.tabs || !res.tabs.length) return null;
+  return res.tabs.filter(function (t) { return CORE_TABS.indexOf(norm(t.name)) < 0 && t.headers && t.headers.length; }).map(deptModel);
+}
+function deptByName(name) { var ds = S.data.depts || []; for (var i = 0; i < ds.length; i++) if (ds[i].name === name) return ds[i]; return null; }
+function findPerson(name) {
+  name = String(name || '').trim().toLowerCase(); if (!name) return null;
+  var lists = ['team', 'porters', 'staff'], best = null;
+  lists.forEach(function (k) {
+    S.data[k].items.forEach(function (p) {
+      var pn = String(p.name || '').toLowerCase();
+      if (!pn || !p.phones.length || best) return;
+      if (pn === name || pn.split(' ')[0] === name || name.split(' ')[0] === pn) best = p;
+    });
+  });
+  return best;
+}
+function guestForRoom(room) {
+  var r = S.data.guests.rooms.filter(function (x) { return x.room.toLowerCase() === String(room).toLowerCase(); })[0];
+  return r || null;
+}
+function eventByTitle(t) { return S.data.flow.events.filter(function (e) { return e.title === t; })[0] || null; }
+function kindLabel(k) { return { done: 'Done', bad: 'Needs attention', progress: 'In progress', pending: 'Pending', none: '' }[k]; }
+function deptTileHtml(d) {
+  var tot = d.items.length, pct = tot ? Math.round(d.done * 100 / tot) : 0;
+  var sub = d.hasStatus ? d.done + ' of ' + tot + ' done' + (d.bad ? ' · ' + d.bad + ' need attention' : '') : tot + ' entries';
+  return '<button class="dtile" data-dept="' + esc(d.name) + '"><span class="dic" style="color:' + d.color + ';background:' + d.color + '14">' + d.icon + '</span>' +
+    '<span class="dtx"><b>' + esc(d.name) + '</b><small>' + esc(sub) + '</small>' + (d.hasStatus ? '<span class="dbar"><i style="width:' + pct + '%;background:' + d.color + '"></i></span>' : '') + '</span></button>';
+}
+function bindDeptTiles(root) {
+  (root || app).querySelectorAll('[data-dept]').forEach(function (b) {
+    b.onclick = function () { go('dept:' + b.getAttribute('data-dept')); };
+  });
+}
+function deptsSectionHtml() {
+  var ds = S.data.depts;
+  if (!ds || !ds.length) return '';
+  return '<section class="dsec"><div class="dsec-h"><b>Departments</b><small>Live from the sheet · ' + ds.length + ' teams</small></div><div class="dgrid">' + ds.map(deptTileHtml).join('') + '</div></section>';
+}
+function renderDeptsIndex() {
+  var ds = S.data.depts;
+  app.innerHTML = topbar('Departments', false) + '<div class="wrap"><div class="banner hidden" id="errBanner"></div>' +
+    (ds && ds.length ? '<p class="count" style="margin-top:14px">Each department is a tab in the sheet. Add a new tab and it appears here automatically.</p><div class="dgrid" style="padding-bottom:30px">' + ds.map(deptTileHtml).join('') + '</div>'
+      : '<div class="empty-state">' + (ds === null ? 'Department pages appear after the Apps Script update (version 3).' : 'No department tabs in the sheet yet.') + '</div>') + '</div>';
+  bindGo(); bindDeptTiles(); updateLive();
+}
+S.dq = {};
+function renderDeptShell(name) {
+  var d = deptByName(name);
+  if (!d) { renderDeptsIndex(); return; }
+  var st = S.dq[name] || (S.dq[name] = { q: '', status: '' });
+  app.innerHTML = topbar(d.name, true) + '<div class="wrap"><div class="banner hidden" id="errBanner"></div>' +
+    '<div class="controls"><label class="search">' + IC.search + '<input id="dq" type="search" placeholder="Search ' + esc(d.name.toLowerCase()) + '" autocomplete="off" value="' + esc(st.q) + '"></label>' +
+    '<div class="chips" id="dchips"></div></div>' +
+    '<div id="dsum"></div><div class="count" id="dcount"></div><div id="dlist" style="padding-bottom:30px"></div></div>';
+  bindGo();
+  var q = document.getElementById('dq');
+  q.addEventListener('input', function () { st.q = q.value; renderDeptList(); });
+  document.getElementById('printBtn').onclick = function () { printDept(name); };
+  renderDeptList(); updateLive();
+}
+function deptFiltered(d, st) {
+  var q = (st.q || '').trim().toLowerCase();
+  return d.items.filter(function (x) {
+    if (st.status && x.status !== st.status) return false;
+    if (q && x.raw.join(' ').toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function deptUpdateText(d) {
+  var stamp = overviewStamp(), L = ['*' + d.name + ' Update – ' + stamp + '*', ''];
+  if (d.hasStatus) {
+    L.push('✅ Done: ' + d.done + ' / ' + d.items.length);
+    var open = d.items.filter(function (x) { return x.kind !== 'done'; });
+    if (open.length) {
+      L.push('⏳ Not done yet: ' + open.length, '');
+      open.forEach(function (x) {
+        var bits = [x.time, x.room ? 'Room ' + x.room : '', x.owner].filter(Boolean).join(' · ');
+        L.push('• ' + x.title + ' – ' + (x.status || 'Pending') + (bits ? ' (' + bits + ')' : ''));
+      });
+    } else L.push('All done ✅');
+  } else {
+    L.push('Entries: ' + d.items.length);
+  }
+  L.push('', 'Live list: ' + location.origin + location.pathname + '#dept:' + encodeURIComponent(d.name));
+  L.push('', 'Thanks & Regards,', d.name + ' Team', 'A9 Era Events & Entertainments');
+  return L.join('\n');
+}
+function renderDeptList() {
+  var el = document.getElementById('dlist'); if (!el) return;
+  var d = deptByName(S.view.slice(5)); if (!d) return;
+  var st = S.dq[d.name];
+  if (st.status && d.statuses.indexOf(st.status) < 0) st.status = '';
+  var chips = [{ value: '', label: 'All (' + d.items.length + ')' }].concat(d.statuses.map(function (s) {
+    return { value: s, label: s + ' (' + d.items.filter(function (x) { return x.status === s; }).length + ')' };
+  }));
+  var ch = document.getElementById('dchips');
+  ch.innerHTML = chipsHtml(chips, st.status, 'data-st');
+  ch.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { st.status = b.getAttribute('data-st'); renderDeptList(); }; });
+  var tot = d.items.length, pct = tot ? Math.round(d.done * 100 / tot) : 0;
+  document.getElementById('dsum').innerHTML = '<div class="dsum">' +
+    (d.hasStatus ? '<div class="dsum-top"><span class="dic" style="color:' + d.color + ';background:' + d.color + '14">' + d.icon + '</span><div style="flex:1"><b>' + d.done + ' of ' + tot + ' done</b>' +
+      '<small>' + (tot - d.done) + ' not done' + (d.bad ? ' · ' + d.bad + ' need attention' : '') + '</small><span class="dbar big"><i style="width:' + pct + '%;background:' + d.color + '"></i></span></div></div>' : '') +
+    '<div class="ov-acts"><button class="btn btn-ghost" id="dCopy">' + IC.copy + 'Copy for WhatsApp</button><a class="btn btn-wa" id="dWa" target="_blank" rel="noopener" href="#">' + IC.wa + 'Send on WhatsApp</a></div></div>';
+  document.getElementById('dCopy').onclick = function () {
+    refresh(true).then(function () {
+      var dd = deptByName(d.name) || d;
+      copyText(deptUpdateText(dd)).then(function () { toast('Copied. Paste it in the WhatsApp group.'); }).catch(function () { toast('Could not copy. Use “Send on WhatsApp” instead.'); });
+    });
+  };
+  document.getElementById('dWa').onclick = function () { this.href = 'https://wa.me/?text=' + encodeURIComponent(deptUpdateText(deptByName(d.name) || d)); };
+  var list = deptFiltered(d, st);
+  document.getElementById('dcount').textContent = list.length + ' of ' + tot + ' shown';
+  if (!list.length) { el.innerHTML = '<div class="empty-state">' + (tot ? 'Nothing matches. Clear the search or pick “All”.' : 'No entries yet. Add rows in the “' + esc(d.name) + '” tab of the sheet.') + '</div>'; return; }
+  var groups = [], gmap = {};
+  list.forEach(function (x) { var k = d.groupBy ? (x[d.groupBy] || 'Other') : ''; if (!gmap[k]) { gmap[k] = []; groups.push(k); } gmap[k].push(x); });
+  el.innerHTML = groups.map(function (k, gi) {
+    var head = '';
+    if (k) {
+      var day = d.groupBy === 'date' ? parseDay(k) : null;
+      head = '<div class="day-h">' + esc(day ? day.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : k) + '<small>' + gmap[k].length + '</small></div>';
+    }
+    return head + '<div class="dcards">' + gmap[k].map(function (x) { return deptCard(d, x); }).join('') + '</div>';
+  }).join('');
+  el.querySelectorAll('[data-room-go]').forEach(function (b) {
+    b.onclick = function () { S.f = { q: b.getAttribute('data-room-go'), side: 'All', area: 'All', status: '' }; go('guests'); };
+  });
+}
+function deptCard(d, x) {
+  var h = '<article class="dcard k-' + x.kind + '"><div class="dcard-h"><div class="dct">' +
+    (x.time ? '<span class="dtime">' + esc(x.time) + '</span>' : '') + '<b>' + esc(x.title || '—') + '</b>';
+  var where = [];
+  if (x.from || x.to) where.push(esc(x.from) + (x.to ? ' → ' + esc(x.to) : ''));
+  if (x.venue) { var mk = venueMapKey(x.venue); where.push(esc(x.venue) + (mk ? ' <a class="maplink" href="#map:' + encodeURIComponent(mk) + '">' + IC.pin + 'Map</a>' : '')); }
+  if (x.category && d.groupBy !== 'category') where.push(esc(x.category));
+  if (where.length) h += '<small>' + where.join(' · ') + '</small>';
+  h += '</div>' + (x.status ? '<span class="dst k-' + x.kind + '">' + esc(x.status) + '</span>' : '') + '</div><div class="dcard-b">';
+  if (x.room) {
+    var g = guestForRoom(x.room), mkr = mapKeyForRoom(x.room);
+    h += '<div class="dlink"><button class="dchip" data-room-go="' + esc(x.room) + '">' + IC.guests + 'Room ' + esc(x.room) + '</button>' +
+      '<span class="dlink-t">' + esc((x.guest || (g && g.fam) || '').split('\n')[0] || 'Not allotted') + '</span>' +
+      (mkr ? '<a class="maplink" href="#map:' + encodeURIComponent(x.room) + '">' + IC.pin + 'Map</a>' : '') + '</div>';
+  }
+  if (x.event) {
+    var ev = eventByTitle(x.event);
+    h += '<div class="dlink"><a class="dchip" href="#flow">' + IC.flow + esc(x.event) + '</a>' + (ev ? '<span class="dlink-t">' + esc(ev.dayTxt.replace(/\s*\d{4}$/, '') + ' · ' + ev.time) + '</span>' : '') + '</div>';
+  }
+  var rq = parseFloat(x.req), pl = parseFloat(x.placed);
+  if (!isNaN(rq) && rq > 0 && !isNaN(pl)) {
+    var p = Math.min(100, Math.round(pl * 100 / rq));
+    h += '<div class="dqty"><span>Placed / used <b>' + esc(x.placed) + '</b> of ' + esc(x.req) + (x.del ? ' · delivered ' + esc(x.del) : '') + '</span><span class="dbar"><i style="width:' + p + '%;background:' + d.color + '"></i></span></div>';
+  }
+  if (x.meta.length) h += '<div class="dmeta">' + x.meta.map(function (m) { return '<span><em>' + esc(m[0]) + '</em>' + esc(m[1]) + '</span>'; }).join('') + '</div>';
+  if (x.owner) {
+    var p2 = findPerson(x.owner), ph = p2 && p2.phones[0];
+    h += '<div class="downer"><span>' + esc(cleanLabel(d.headers[d.ix.owner])) + ': <b>' + esc(x.owner) + '</b>' + (p2 && p2.group ? ' <em>' + esc(p2.group) + '</em>' : '') + '</span>' +
+      (ph ? '<a class="call" href="' + esc(telHref(ph)) + '" aria-label="Call ' + esc(x.owner) + '">' + IC.call + '</a><a class="wa" href="' + esc(waHref(ph)) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(x.owner) + '">' + IC.wa + '</a>' : '') + '</div>';
+  }
+  return h + '</div></article>';
+}
+function printDept(name) {
+  refresh(true).then(function () {
+    var d = deptByName(name); if (!d) return;
+    var st = S.dq[name] || { q: '', status: '' }, list = deptFiltered(d, st);
+    var cols = d.headers.map(function (h, i) { return { h: cleanLabel(h), i: i }; }).filter(function (c) { return c.h; });
+    var land = cols.length > 6;
+    var head = '<thead><tr><th class="c" style="width:4%">#</th>' + cols.map(function (c) { return '<th>' + esc(c.h) + '</th>'; }).join('') + '</tr></thead>';
+    var n = 0, groups = [], gmap = {};
+    list.forEach(function (x) { var k = d.groupBy ? (x[d.groupBy] || 'Other') : ''; if (!gmap[k]) { gmap[k] = []; groups.push(k); } gmap[k].push(x); });
+    var body = groups.map(function (k) {
+      return (k ? '<tr class="band"><td colspan="' + (cols.length + 1) + '">' + esc(k) + '<small>' + gmap[k].length + '</small></td></tr>' : '') +
+        gmap[k].map(function (x) {
+          n++;
+          return '<tr><td class="c">' + n + '</td>' + cols.map(function (c) {
+            var v = String(x.raw[c.i] == null ? '' : x.raw[c.i]); if (v === 'FALSE') v = '';
+            var cls = c.i === d.ix.status ? ' style="font-weight:700;color:' + ({ done: '#2f7d4f', bad: '#b3261e', progress: '#2c5d9e', pending: '#a86a12' }[statusKind(v)] || '#333') + '"' : c.i === d.ix.title ? ' class="nm"' : ' class="ml"';
+            return '<td' + cls + '>' + esc(v) + '</td>';
+          }).join('') + '</tr>';
+        }).join('');
+    }).join('');
+    var scope = (st.status ? st.status : 'All') + (st.q ? ' · search “' + st.q + '”' : '');
+    doPrint('<div class="pr pr-people" style="font-size:' + (land ? '8.6pt' : '9.6pt') + '">' + prHeader(d.name, '<div class="pr-sub"><span><b>' + list.length + ' ENTRIES</b> · ' + esc(scope) + (d.hasStatus ? ' · ' + d.done + ' of ' + d.items.length + ' done' : '') + '</span><span>' + esc(asOf()) + '</span></div>') +
+      '<table>' + head + '<tbody>' + body + '</tbody></table></div>', land ? 'landscape' : 'portrait');
+  });
+}
+
 /* ---------- routing & refresh loop ---------- */
 function renderData() {
   if (!S.data) return;
   if (S.view === 'home') { if (document.activeElement && document.activeElement.id === 'hq') { renderHomeResults(); updateOverview(); updateLive(); } else renderHome(); }
   else if (S.view === 'map') updateLive();
   else if (S.view === 'flow') { renderFlowList(); updateLive(); }
+  else if (S.view === 'depts') renderDeptsIndex();
+  else if (S.view.indexOf('dept:') === 0) { if (deptByName(S.view.slice(5))) { renderDeptList(); updateLive(); } else renderDeptsIndex(); }
   else if (S.view === 'guests') { renderGuestList(); updateLive(); }
   else if (LISTS[S.view]) { renderPeopleList(); updateLive(); }
 }
@@ -1635,7 +1953,9 @@ function route() {
   try { raw = decodeURIComponent(raw); } catch (e) {}
   var v = raw;
   if (raw.indexOf('map') === 0) { v = 'map'; focus = raw.slice(4); }
-  if (v !== 'guests' && v !== 'map' && v !== 'flow' && !LISTS[v]) v = 'home';
+  var deptName = '';
+  if (raw.indexOf('dept:') === 0) { deptName = raw.slice(5); v = 'dept:' + deptName; }
+  if (v !== 'guests' && v !== 'map' && v !== 'flow' && v !== 'depts' && !deptName && !LISTS[v]) v = 'home';
   var changed = S.view !== v || v === 'map';
   S.view = v;
   ensureBnav();
@@ -1643,6 +1963,8 @@ function route() {
   else if (v === 'guests') renderGuestsShell();
   else if (v === 'map') renderMapShell(focus);
   else if (v === 'flow') renderFlowShell();
+  else if (v === 'depts') renderDeptsIndex();
+  else if (deptName) renderDeptShell(deptName);
   else renderPeopleShell(v);
   if (changed) window.scrollTo(0, 0);
 }
