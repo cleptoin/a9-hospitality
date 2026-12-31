@@ -497,6 +497,9 @@ button.tick.busy{opacity:.5}
 .callbox b{color:#8a5a0e}.callbox.ok b{color:var(--green)}
 .callbox em{font-style:normal;color:var(--muted);font-size:12.5px;margin-right:4px}
 .callbox .editbtn{padding:9px 8px;font-size:13.5px}
+
+.venue-h{grid-column:1/-1;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:24px;color:var(--maroon);margin:10px 0 0;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.venue-h small{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
@@ -610,14 +613,43 @@ function take(res) {
   S.feed = res; S.role = res.role; S.tabs = {};
   if (res.key) box('localStorage', 'mvkey', res.key);
   res.tabs.forEach(function (t) { S.tabs[t.name] = wrap(t); });
+  mergeGuests();
   S.lastOk = Date.now(); S.lastErr = null;
 }
 function wrap(t) {
   var ix = {}; t.cols.forEach(function (c, i) { if (c.name && !(c.name in ix)) ix[c.name] = i; });
-  t.ix = ix;
+  t.ix = ix; t.rows.forEach(function (r) { r.k = r.n; });
   t.get = function (r, h) { return ix[h] == null ? '' : String(r.v[ix[h]] == null ? '' : r.v[ix[h]]).trim(); };
   return t;
 }
+// Each venue has its own tab in the sheet. The page joins them into one guest list and remembers each row's own tab.
+var NOROOM = 'Not assigned', NOROOM_TAB = 'No Room Yet';
+function isGuestTab(t) { return t.ix['Guest Names'] != null && t.ix['Checked In'] != null; }
+function mergeGuests() {
+  var parts = S.feed.tabs.filter(function (t) { return isGuestTab(S.tabs[t.name]); }), rest = S.feed.tabs.filter(function (t) { return !isGuestTab(S.tabs[t.name]); });
+  S.guestTabs = parts.map(function (t) { return t.name; });
+  S.list = rest;
+  if (!parts.length) return;
+  var base = parts[0], rows = [], hi = base.ix.Hotel;
+  parts.forEach(function (t) {
+    t.rows.forEach(function (r) {
+      var v = base.cols.map(function (c) { var i = t.ix[c.name]; return i == null ? '' : r.v[i]; });
+      if (hi != null && !String(v[hi]).trim() && t.name !== 'Guests') v[hi] = t.name === NOROOM_TAB ? NOROOM : t.name;
+      rows.push({ n: r.n, tab: t.name, v: v, a: base.cols.map(function (c, i) { return r.a.indexOf(t.ix[c.name]) >= 0 ? i : -1; }).filter(function (i) { return i >= 0; }) });
+    });
+  });
+  parts.forEach(function (t) { delete S.tabs[t.name]; });
+  S.raw = parts;
+  var all = wrap({ name: 'Guests', cols: base.cols, rows: rows }); rows.forEach(function (r, i) { r.k = i + 1; });
+  S.tabs.Guests = all; S.list = [all].concat(rest);
+}
+function tabOf(tabName, row, changes) {
+  if (tabName !== 'Guests') return tabName;
+  if (row) return row.tab;
+  var h = changes.Hotel || NOROOM, want = h === NOROOM ? NOROOM_TAB : h;
+  return S.guestTabs.indexOf(want) >= 0 ? want : S.guestTabs.indexOf(NOROOM_TAB) >= 0 ? NOROOM_TAB : S.guestTabs[0];
+}
+function reload() { S.changed++; return api({ action: 'read', fresh: true }).then(function (r) { if (r.ok) { take(r); redraw(); } }).catch(function () {}); }
 function refresh() {
   if (!S.pin || S.loading) return Promise.resolve();
   S.loading = true;
@@ -631,7 +663,8 @@ function refresh() {
 var opN = 0;
 function save(tabName, row, changes, was) {
   S.changed++;
-  var body = { action: row ? 'update' : 'add', tab: tabName, changes: changes, by: S.who, opId: Date.now().toString(36) + '-' + (++opN) + '-' + Math.random().toString(36).slice(2, 8) };
+  var real = tabOf(tabName, row, changes);
+  var body = { action: row ? 'update' : 'add', tab: real, changes: changes, by: S.who, opId: Date.now().toString(36) + '-' + (++opN) + '-' + Math.random().toString(36).slice(2, 8) };
   if (row) { body.row = row.n; body.was = was; }
   function send(again) {
     return api(body, 40000).catch(function (e) { if (again) return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return send(false); }); throw e; });
@@ -642,9 +675,12 @@ function save(tabName, row, changes, was) {
       if (res.error === 'conflict') { S.changed++; setTimeout(function () { S.loading = false; api({ action: 'read', fresh: true }).then(function (r) { if (r.ok) { take(r); redraw(); } }).catch(function () {}); }, 100); }
       throw err;
     }
-    var t = S.tabs[tabName], at = -1;
+    var t = tabName === 'Guests' ? S.raw.filter(function (x) { return x.name === real; })[0] : S.tabs[tabName], at = -1;
+    if (res.tab !== real) { reload(); return res.row; }   // the family moved to another venue's tab
+    res.row.k = res.row.n;
     t.rows.forEach(function (r, i) { if (r.n === res.row.n) at = i; });
     if (at >= 0) t.rows[at] = res.row; else { t.rows.push(res.row); t.rows.sort(function (a, b) { return a.n - b.n; }); }
+    if (tabName === 'Guests') { S.raw.forEach(function (x) { S.tabs[x.name] = x; }); mergeGuests(); }
     S.changed++; S.lastOk = Date.now(); S.lastErr = null;
     return res.row;
   });
@@ -799,7 +835,7 @@ function openForm(tabName, row, mode) {
 function quick(tabName, row, col, val, btn) {
   if (S.role !== 'edit') return;
   if (!S.who) { askName(function () { quick(tabName, row, col, val); }); return; }
-  var key = tabName + row.n + col; if (S.busy[key]) return;
+  var key = tabName + row.k + col; if (S.busy[key]) return;
   S.busy[key] = 1; if (btn) { btn.classList.add('busy'); btn.disabled = true; }
   var ch = {}; ch[col] = val;
   save(tabName, row, ch, wasOf(S.tabs[tabName], row, [col])).then(function () { toast('Saved in the sheet'); })
@@ -807,7 +843,6 @@ function quick(tabName, row, col, val, btn) {
 }
 
 /* ---------- guests ---------- */
-var NOROOM = 'Not assigned';
 function guests() {
   var t = S.tabs.Guests; if (!t) return [];
   var stay = t.cols.filter(function (c) { return /^stay /i.test(c.name); }).map(function (c) { return c.name; });
@@ -880,17 +915,19 @@ function drawGuests() {
   var L = G.filter(function (x) { return match(x, f); });
   var fam = L.filter(function (x) { return x.names; });
   el('ct').textContent = L.length ? pl(fam.length, 'entry', 'entries') + ' · ' + pl(sum(fam), 'guest') + ' · ' + fam.filter(function (x) { return x.inn; }).length + ' checked in' : '';
-  el('cards').innerHTML = L.length ? L.map(gcard).join('') : '<div class="empty-state">Nobody found. Clear the search or choose “All hotels”.</div>';
+  each(document, '.topbar h2', function (h) { h.textContent = f.hotel ? (f.hotel === NOROOM ? 'No room yet' : f.hotel) : 'All guests'; });
+  var vs = []; L.forEach(function (x) { if (vs.indexOf(x.hotel) < 0) vs.push(x.hotel); });
+  el('cards').innerHTML = L.length ? vs.map(function (v) { var l = L.filter(function (x) { return x.hotel === v; }); return (vs.length > 1 || !f.hotel ? '<div class="venue-h">' + esc(v === NOROOM ? 'No room yet' : v) + '<small>' + pl(l.filter(function (x) { return x.names; }).length, 'entry', 'entries') + ' · ' + pl(sum(l), 'guest') + '</small></div>' : '') + l.map(gcard).join(''); }).join('') : '<div class="empty-state">Nobody found. Clear the search or choose “All hotels”.</div>';
   each(el('cards'), '[data-ci]', function (b) { b.onclick = function () { var r = byN(t, b.getAttribute('data-ci')), on = yes(t.get(r, 'Checked In')); if (on && !confirm('Remove the check-in for ' + t.get(r, 'Guest Names') + '?')) return; quick('Guests', r, 'Checked In', !on, b); }; });
   each(el('cards'), '[data-tk]', function (b) { b.onclick = function () { var r = byN(t, b.getAttribute('data-n')), h = b.getAttribute('data-tk'); quick('Guests', r, h, !yes(t.get(r, h)), b); }; });
   each(el('cards'), '[data-cd]', function (b) { b.onclick = function () { var r = byN(t, b.getAttribute('data-cd')); quick('Guests', r, 'Call Done', !yes(t.get(r, 'Call Done')), b); }; });
   each(el('cards'), '[data-cr]', function (b) { b.onclick = function () { openForm('Guests', byN(t, b.getAttribute('data-cr')), 'call'); }; });
   each(el('cards'), '[data-ed]', function (b) { b.onclick = function () { openForm('Guests', byN(t, b.getAttribute('data-ed'))); }; });
 }
-function byN(t, n) { return t.rows.filter(function (r) { return r.n === Number(n); })[0]; }
+function byN(t, k) { return t.rows.filter(function (r) { return r.k === Number(k); })[0]; }
 function ticks(t) { return t.cols.filter(function (c) { return c.type === 'check' && !/^stay /i.test(c.name) && c.name !== 'Checked In' && c.name !== 'Call Done'; }).map(function (c) { return c.name; }); }
 function gcard(x) {
-  var t = S.tabs.Guests, ed = S.role === 'edit', n = x.r.n;
+  var t = S.tabs.Guests, ed = S.role === 'edit', n = x.r.k;
   var h = '<article class="card"><div class="card-head"><div class="room-no' + (x.room ? '' : ' none') + '"><b>' + esc(x.room || 'No room yet') + '</b>' + (x.room ? '<small>Room</small>' : '') + '</div><div class="card-title"><div class="fam' + (x.names ? '' : ' empty') + '">' + esc(x.names || 'Vacant') + '</div><div class="meta">' +
     esc([x.hotel === NOROOM ? '' : x.hotel, x.block, x.type, x.pax ? pl(x.pax, 'guest') : '', x.group].filter(Boolean).join(' · ')) + '</div></div></div><div class="card-body">';
   if (x.names) {
@@ -913,7 +950,7 @@ function gcard(x) {
   return h + '</div></article>';
 }
 function fab(t) { return S.role === 'edit' ? '<button class="fab" id="fab">' + IC.plus + esc(t) + '</button>' : ''; }
-function bindFab(tab) { if (el('fab')) el('fab').onclick = function () { openForm(tab, null); }; }
+function bindFab(tab) { if (el('fab')) el('fab').onclick = function () { openForm(tab, null); if (tab === 'Guests' && gf().hotel) { var i = S.tabs.Guests.ix.Hotel, x = el('fx' + i); if (x) x.value = gf().hotel; } }; }
 
 /* ---------- every other tab ---------- */
 var LOOK = { 'Event Flow': IC.flow, 'F&B': IC.food, 'Transport': IC.buggy, 'Room Requests': IC.bell, 'Department Tasks': IC.tasks, 'Material': IC.box, 'Locations': IC.pin, 'Event Team': IC.team, 'Hotel Staff': IC.guests, 'Vendors': IC.shop };
@@ -1034,7 +1071,7 @@ function msg() {
 }
 function renderHome() {
   var c = counts(), p = c.room.length ? Math.round(c.inn.length * 100 / c.room.length) : 0;
-  var T = S.feed.tabs, at = [];
+  var T = S.list, at = [];
   if (c.no.length) at.push([sum(c.no), 'guests have no room yet', 'Guests', { st: 'noroom' }]);
   if (c.nodate.length) at.push([c.nodate.length, 'entries have no confirmed stay dates', 'Guests', { st: 'nodate' }]);
   var tr = S.tabs.Transport; if (tr) { var d = tr.rows.filter(function (r) { return /details needed/i.test(tr.get(r, 'Status')); }).length; if (d) at.push([d, 'trips need a train number or time', 'Transport', { st: 'Details needed' }]); }
@@ -1048,13 +1085,22 @@ function renderHome() {
     '<div class="ov-acts"><button class="btn btn-ghost" id="cp">' + sm(IC.copy) + 'Copy update</button><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg()) + '">' + sm(IC.wa) + 'Send on WhatsApp</a></div></section>' +
     callsHtml() +
     (at.length ? '<section class="attn"><h4>' + IC.warn + 'Needs attention</h4>' + at.map(function (a) { return '<button data-go="' + esc(a[2]) + '" data-f="' + esc(JSON.stringify(a[3])) + '"><b>' + a[0] + '</b>' + esc(a[1]) + '</button>'; }).join('') + '</section>' : '') +
-    '<div class="tiles">' + T.map(tile).join('') + '</div>' +
+    venueTiles() + '<div class="day-h" style="margin-top:22px">Departments</div><div class="tiles" style="margin-top:8px">' + T.filter(function (x) { return x.name !== 'Guests'; }).map(tile).join('') + '</div>' +
     (S.role === 'edit' ? '' : '<p class="help">To make changes, press Lock and enter the admin PIN.</p>') +
     '<div class="home-foot"><button class="btn btn-ghost" id="rf">' + sm(IC.refresh) + 'Refresh</button>' + (S.role === 'edit' ? '<button class="btn btn-ghost" id="cn">' + sm(IC.edit) + 'Change name</button>' : '') + '<button class="btn btn-ghost" id="lk">' + sm(IC.lock) + 'Lock</button></div></div>';
   bindGo(); el('hq').oninput = function () { S.hq = el('hq').value; results(); }; results();
   el('rf').onclick = function () { el('rf').disabled = true; refresh().then(function () { toast(S.lastErr || 'Latest data loaded', !!S.lastErr); if (el('rf')) el('rf').disabled = false; }); };
   el('lk').onclick = function () { logout(''); }; if (el('cn')) el('cn').onclick = function () { askName(); };
   el('cp').onclick = function () { copy(msg()).then(function () { toast('Copied. Paste it in the WhatsApp group.'); }, function () { toast('Could not copy. Use “Send on WhatsApp”.', true); }); };
+}
+function venueTiles() {
+  var G = guests(), hs = [], by = {};
+  G.forEach(function (x) { if (!by[x.hotel]) { by[x.hotel] = []; hs.push(x.hotel); } if (x.names) by[x.hotel].push(x); });
+  if (!hs.length) return '';
+  return '<div class="day-h" style="margin-top:22px">Guests by venue</div><div class="tiles" style="margin-top:8px">' + hs.map(function (h) {
+    var l = by[h], inn = l.filter(function (x) { return x.inn; }).length, no = h === NOROOM;
+    return '<button class="tile" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: h, q: '', st: '', block: '' })) + '"><span class="ic">' + (no ? IC.warn : IC.bed) + '</span><span><b>' + esc(no ? 'No room yet' : h) + '</b><small>' + (no ? pl(sum(l), 'guest') : pl(l.length, 'family', 'families') + ' · ' + pl(sum(l), 'guest') + '<br>' + inn + ' checked in') + '</small>' + (no || !l.length ? '' : '<span class="dbar"><i style="width:' + Math.round(inn * 100 / l.length) + '%;background:var(--green)"></i></span>') + '</span></button>'; }).join('') + '</div>' +
+    '<button class="btn btn-ghost" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: '', q: '', st: '', block: '' })) + '" style="width:100%;margin-top:-10px;min-height:48px">' + sm(IC.list) + 'See all guests together</button>';
 }
 function callsHtml() {
   var t = S.tabs.Guests; if (!t || t.ix['Call Done'] == null) return '';
@@ -1073,7 +1119,7 @@ function tile(x) {
 function results() {
   var box = el('hr'), q = S.hq.trim(); if (!box) return; if (q.length < 2 && !/^\d$/.test(q)) { box.innerHTML = ''; return; }
   var h = '', any = 0;
-  S.feed.tabs.forEach(function (x) {
+  S.list.forEach(function (x) {
     var t = S.tabs[x.name], tc = titleCol(t), exact = t.ix.Room != null;
     var L = t.rows.filter(function (r) { return /^\d$/.test(q) ? t.get(r, 'Room') === q : hit(r.v.join(' '), q); });
     if (exact) L.sort(function (a, b) { return (t.get(b, 'Room').toLowerCase() === q.toLowerCase()) - (t.get(a, 'Room').toLowerCase() === q.toLowerCase()); });
