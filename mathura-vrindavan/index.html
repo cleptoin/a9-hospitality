@@ -491,6 +491,12 @@ button.tick.busy{opacity:.5}
 .res>a{width:40px;height:40px}
 .days span,.ov-big span{display:block;line-height:1.25;margin-top:2px}
 .pr,.pr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+.callbox{background:var(--amber-soft);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.callbox.ok{background:var(--green-soft)}
+.callbox b{color:#8a5a0e}.callbox.ok b{color:var(--green)}
+.callbox em{font-style:normal;color:var(--muted);font-size:12.5px;margin-right:4px}
+.callbox .editbtn{padding:9px 8px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -752,13 +758,16 @@ function modal(title, html, okText, onOk, must) {
 
 /* ---------- edit / add form ---------- */
 var LONG = /remarks|notes|details|menu|address|contacts|guest names|task|request|special|link/i;
-var HINT = { 'Contacts': 'One per line: Name - mobile number', 'Guest Contacts': 'One per line: Name - mobile number', 'Start Time': 'Example: 9:30 AM', 'End Time': 'Example: 1:00 PM', 'Time': 'Example: 9:30 AM', 'Map Link': 'Paste the Google Maps link', 'Floor Plan Link': 'Paste the link of the floor plan photo or PDF', 'Room': '' };
-function openForm(tabName, row) {
+var HINT = { 'Contacts': 'One per line: Name - mobile number', 'Guest Contacts': 'One per line: Name - mobile number', 'Start Time': 'Example: 9:30 AM', 'End Time': 'Example: 1:00 PM', 'Time': 'Example: 9:30 AM', 'Map Link': 'Paste the Google Maps link', 'Floor Plan Link': 'Paste the link of the floor plan photo or PDF', 'Arrival Date & Time': 'Example: 4 Jan, 6:30 PM, train 12138', 'Call Remarks': 'Example: No answer, call again in the evening' };
+var CALL = ['Call Done', 'Arrival Date & Time', 'Call Remarks', 'Travel By', 'Vehicle No.', 'No. of Guests', 'Stay 4 Jan', 'Stay 5 Jan', 'Stay 6 Jan'];
+function openForm(tabName, row, mode) {
   if (S.role !== 'edit') return;
-  if (!S.who) { askName(function () { openForm(tabName, row); }); return; }
+  if (!S.who) { askName(function () { openForm(tabName, row, mode); }); return; }
   var t = S.tabs[tabName], checks = '', boxes = '', autos = [];
-  t.cols.forEach(function (c, i) {
-    if (!c.name) return;
+  var order = t.cols.map(function (c, i) { return i; });
+  if (mode === 'call') order = CALL.map(function (h) { return t.ix[h]; }).filter(function (i) { return i != null; });
+  order.forEach(function (i) {
+    var c = t.cols[i]; if (!c.name) return;
     var v = row ? String(row.v[i] == null ? '' : row.v[i]) : '', id = 'fx' + i;
     if (c.auto || (row && row.a.indexOf(i) >= 0)) { autos.push(c.name.replace(/\s*\(auto\)/i, '')); return; }
     if (c.type === 'check') { checks += '<label class="sw"><input type="checkbox" id="' + id + '"' + (yes(v) ? ' checked' : '') + '>' + esc(c.name) + '</label>'; return; }
@@ -770,8 +779,9 @@ function openForm(tabName, row) {
     else inp = '<input id="' + id + '" maxlength="500" type="' + (/mobile|phone/i.test(c.name) ? 'tel' : 'text') + '"' + (/^no\. of|needed|given/i.test(c.name) ? ' inputmode="numeric"' : '') + ' value="' + esc(v) + '" autocomplete="off">';
     boxes += '<label class="fld"><span>' + esc(c.name) + '</span>' + inp + (HINT[c.name] ? '<small>' + esc(HINT[c.name]) + '</small>' : '') + '</label>';
   });
-  modal(row ? 'Edit' : 'Add to ' + tabName,
-    (autos.length ? '<div class="autonote">Fills by itself: ' + esc(autos.join(', ')) + '</div>' : '') + boxes + (checks ? '<div class="opt-label">Tick when done</div>' + checks : ''),
+  modal(mode === 'call' ? 'Call details' : row ? 'Edit' : 'Add to ' + tabName,
+    (mode === 'call' ? '<p>' + esc(t.get(row, 'Guest Names')) + (t.get(row, 'Room') ? ' · Room ' + esc(t.get(row, 'Room')) : '') + '</p>' : '') +
+    (autos.length ? '<div class="autonote">Fills by itself: ' + esc(autos.join(', ')) + '</div>' : '') + (mode === 'call' ? checks + '<div style="height:8px"></div>' + boxes : boxes + (checks ? '<div class="opt-label">Tick when done</div>' + checks : '')),
     'Save', function (done, er, busy) {
       var ch = {}, names = [];
       t.cols.forEach(function (c, i) {
@@ -805,7 +815,7 @@ function guests() {
     var g = function (h) { return t.get(r, h); };
     return { r: r, hotel: g('Hotel') || NOROOM, block: g('Block'), room: g('Room'), type: g('Room Type'), names: g('Guest Names'), pax: parseInt(g('No. of Guests'), 10) || 0,
       contacts: g('Contacts'), group: g('Family Group'), stay: stay.map(function (h) { return [h.replace(/^stay /i, ''), yes(g(h))]; }), travel: g('Travel By'), vehicle: g('Vehicle No.'),
-      inn: yes(g('Checked In')), time: g('Check-in Time'), out: yes(g('Checked Out')), rem: g('Remarks') };
+      inn: yes(g('Checked In')), time: g('Check-in Time'), out: yes(g('Checked Out')), rem: g('Remarks'), called: yes(g('Call Done')), arrive: g('Arrival Date & Time'), callRem: g('Call Remarks') };
   });
 }
 function sum(l) { return l.reduce(function (a, x) { return a + x.pax; }, 0); }
@@ -824,6 +834,8 @@ function match(x, f) {
   var s = f.st || '';
   if (s === 'in' && !x.inn) return false;
   if (s === 'notin' && (x.inn || !x.names || !x.room)) return false;
+  if (s === 'nocall' && (x.called || !x.names)) return false;
+  if (s === 'called' && !x.called) return false;
   if (s === 'noroom' && (x.room || !x.names)) return false;
   if (s === 'nodate' && (x.hotel === NOROOM || !x.names || x.stay.some(function (d) { return d[1]; }))) return false;
   if (s === 'vacant' && x.names) return false;
@@ -861,7 +873,7 @@ function drawGuests() {
   if (f.hotel && hs.indexOf(f.hotel) < 0) f.hotel = ''; if (f.block && bs.indexOf(f.block) < 0) f.block = '';
   chips('c1', [['', 'All hotels']].concat(hs.map(function (h) { return [h, h === NOROOM ? 'No room yet' : h]; })), f.hotel, function (v) { f.hotel = v; f.block = ''; drawGuests(); });
   chips('c2', bs.length ? [['', 'All blocks']].concat(bs.map(function (b) { return [b, b]; })) : [], f.block, function (v) { f.block = v; drawGuests(); });
-  var opts = [['', 'Show: everyone'], ['notin', 'Not checked in'], ['in', 'Checked in'], ['noroom', 'No room yet'], ['nodate', 'Stay dates not confirmed'], ['vacant', 'Vacant rooms'], ['out', 'Checked out'], ['train', 'Coming by train'], ['car', 'Coming by car']]
+  var opts = [['', 'Show: everyone']].concat(t.ix['Call Done'] != null ? [['nocall', 'Call not done'], ['called', 'Call done']] : [], [ ['notin', 'Not checked in'], ['in', 'Checked in'], ['noroom', 'No room yet'], ['nodate', 'Stay dates not confirmed'], ['vacant', 'Vacant rooms'], ['out', 'Checked out'], ['train', 'Coming by train'], ['car', 'Coming by car']])
     .concat((G[0] ? G[0].stay : []).map(function (d) { return ['day:' + d[0], 'Staying on ' + d[0]]; }))
     .concat(ticks(t).map(function (h) { return ['left:' + h, h + ' pending']; }));
   var st = el('st'); if (document.activeElement !== st) st.innerHTML = opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === f.st ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
@@ -871,10 +883,12 @@ function drawGuests() {
   el('cards').innerHTML = L.length ? L.map(gcard).join('') : '<div class="empty-state">Nobody found. Clear the search or choose “All hotels”.</div>';
   each(el('cards'), '[data-ci]', function (b) { b.onclick = function () { var r = byN(t, b.getAttribute('data-ci')), on = yes(t.get(r, 'Checked In')); if (on && !confirm('Remove the check-in for ' + t.get(r, 'Guest Names') + '?')) return; quick('Guests', r, 'Checked In', !on, b); }; });
   each(el('cards'), '[data-tk]', function (b) { b.onclick = function () { var r = byN(t, b.getAttribute('data-n')), h = b.getAttribute('data-tk'); quick('Guests', r, h, !yes(t.get(r, h)), b); }; });
+  each(el('cards'), '[data-cd]', function (b) { b.onclick = function () { var r = byN(t, b.getAttribute('data-cd')); quick('Guests', r, 'Call Done', !yes(t.get(r, 'Call Done')), b); }; });
+  each(el('cards'), '[data-cr]', function (b) { b.onclick = function () { openForm('Guests', byN(t, b.getAttribute('data-cr')), 'call'); }; });
   each(el('cards'), '[data-ed]', function (b) { b.onclick = function () { openForm('Guests', byN(t, b.getAttribute('data-ed'))); }; });
 }
 function byN(t, n) { return t.rows.filter(function (r) { return r.n === Number(n); })[0]; }
-function ticks(t) { return t.cols.filter(function (c) { return c.type === 'check' && !/^stay /i.test(c.name) && c.name !== 'Checked In'; }).map(function (c) { return c.name; }); }
+function ticks(t) { return t.cols.filter(function (c) { return c.type === 'check' && !/^stay /i.test(c.name) && c.name !== 'Checked In' && c.name !== 'Call Done'; }).map(function (c) { return c.name; }); }
 function gcard(x) {
   var t = S.tabs.Guests, ed = S.role === 'edit', n = x.r.n;
   var h = '<article class="card"><div class="card-head"><div class="room-no' + (x.room ? '' : ' none') + '"><b>' + esc(x.room || 'No room yet') + '</b>' + (x.room ? '<small>Room</small>' : '') + '</div><div class="card-title"><div class="fam' + (x.names ? '' : ' empty') + '">' + esc(x.names || 'Vacant') + '</div><div class="meta">' +
@@ -884,6 +898,9 @@ function gcard(x) {
     h += '<div class="stay">' + (any ? 'Staying ' + x.stay.map(function (d) { return '<i class="' + (d[1] ? 'on' : '') + '">' + esc(d[0]) + '</i>'; }).join('') : '<span class="q">Stay dates not confirmed</span>') + '</div>';
     var P = people(x.contacts);
     if (P.length) h += '<div class="phones">' + P.map(function (p) { return '<div class="ph"><span class="nm">' + esc(p.name || 'Contact') + '<br><span class="num">' + esc(p.phone) + '</span></span>' + contactBtns(p.phone, p.name) + '</div>'; }).join('') + '</div>';
+    if (t.ix['Call Done'] != null) h += '<div class="callbox' + (x.called ? ' ok' : '') + '"><b>' + (x.called ? '✓ Call done' : 'Call not done') + '</b>' +
+      (x.arrive ? '<div><em>Arrival</em> ' + esc(x.arrive) + '</div>' : '') + (x.callRem ? '<div style="white-space:pre-line"><em>Call remarks</em> ' + esc(x.callRem) + '</div>' : '') +
+      (ed ? '<div class="card-foot"><button class="editbtn" data-cd="' + n + '">' + (x.called ? 'Undo' : 'Mark call done') + '</button><button class="editbtn" data-cr="' + n + '">' + IC.edit + 'Arrival / remarks</button></div>' : '') + '</div>';
     if (x.travel || x.vehicle) h += '<div class="kv"><span>Coming by</span><b>' + esc([x.travel, x.vehicle].filter(Boolean).join(' · ')) + '</b></div>';
     if (x.room) {
       var inner = x.inn ? '✓ Checked in' + (x.time ? ' <small>' + esc(x.time) + '</small>' : '') : ed ? 'Mark as checked in' : 'Not checked in';
@@ -1029,6 +1046,7 @@ function renderHome() {
     '<div class="ov-rows">' + c.hotels.map(function (h) { return '<button class="ov-row" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: h.name, q: '', st: '', block: '' })) + '"><span class="nm">' + esc(h.name) + '</span><span class="v">' + h.inn.length + ' <em>of ' + h.l.length + '</em></span><span class="mini"><i style="width:' + Math.round(h.inn.length * 100 / h.l.length) + '%"></i></span></button>'; }).join('') + '</div>' +
     '<div class="days">' + c.days.map(function (x) { return '<button data-go="Guests" data-f="' + esc(JSON.stringify({ st: 'day:' + x[0], q: '', hotel: '', block: '' })) + '"><b>' + x[1] + '</b><span>guests on ' + esc(x[0]) + '</span></button>'; }).join('') + '</div>' +
     '<div class="ov-acts"><button class="btn btn-ghost" id="cp">' + sm(IC.copy) + 'Copy update</button><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg()) + '">' + sm(IC.wa) + 'Send on WhatsApp</a></div></section>' +
+    callsHtml() +
     (at.length ? '<section class="attn"><h4>' + IC.warn + 'Needs attention</h4>' + at.map(function (a) { return '<button data-go="' + esc(a[2]) + '" data-f="' + esc(JSON.stringify(a[3])) + '"><b>' + a[0] + '</b>' + esc(a[1]) + '</button>'; }).join('') + '</section>' : '') +
     '<div class="tiles">' + T.map(tile).join('') + '</div>' +
     (S.role === 'edit' ? '' : '<p class="help">To make changes, press Lock and enter the admin PIN.</p>') +
@@ -1037,6 +1055,12 @@ function renderHome() {
   el('rf').onclick = function () { el('rf').disabled = true; refresh().then(function () { toast(S.lastErr || 'Latest data loaded', !!S.lastErr); if (el('rf')) el('rf').disabled = false; }); };
   el('lk').onclick = function () { logout(''); }; if (el('cn')) el('cn').onclick = function () { askName(); };
   el('cp').onclick = function () { copy(msg()).then(function () { toast('Copied. Paste it in the WhatsApp group.'); }, function () { toast('Could not copy. Use “Send on WhatsApp”.', true); }); };
+}
+function callsHtml() {
+  var t = S.tabs.Guests; if (!t || t.ix['Call Done'] == null) return '';
+  var hs = [], by = {}; guests().forEach(function (x) { if (!x.names || x.hotel === NOROOM) return; if (!by[x.hotel]) { by[x.hotel] = [0, 0]; hs.push(x.hotel); } by[x.hotel][1]++; if (x.called) by[x.hotel][0]++; });
+  return '<section class="ov"><div class="ov-h"><b>Guest calls</b><small>Tap a hotel to see who is left</small></div><div class="ov-rows" style="margin-top:0">' + hs.map(function (h) { var c = by[h];
+    return '<button class="ov-row" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: h, st: 'nocall', q: '', block: '' })) + '"><span class="nm">' + esc(h) + '</span><span class="v">' + c[0] + ' <em>of ' + c[1] + ' called</em></span><span class="mini"><i style="width:' + Math.round(c[0] * 100 / c[1]) + '%"></i></span></button>'; }).join('') + '</div></section>';
 }
 function tile(x) {
   var t = S.tabs[x.name], n = t.rows.length, sub, bar = '';
