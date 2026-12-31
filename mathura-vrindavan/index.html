@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#7a1f2b">
-<title>Hospitality Desk · 25th Anniversary</title>
+<title>25 Years of Togetherness · Kamini &amp; Nitesh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -502,9 +502,9 @@ button.tick.busy{opacity:.5}
 var CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbwTcAMEJyYo862fbkW_XWOqWYlQdlYEngf-2BhL9O5cxGGp2Y0SZfZ-s7KVTD8wvenhSw/exec",
   REFRESH_SECONDS: 45,
-  event: '25th Anniversary',
-  place: 'Mathura Vrindavan',
-  dates: '4 to 6 January 2027'
+  event: '25 Years of Togetherness',
+  place: 'Kamini & Nitesh · Govardhan, Mathura',
+  dates: '5 to 7 January 2027'
 };
 var IC = {
  "back": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>",
@@ -578,6 +578,7 @@ function api(body, ms) {
   if (!/^https:/.test(CONFIG.API_URL)) return Promise.reject(new Error('This link is not connected to the sheet yet.'));
   var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, ms || 30000);
   body.pin = body.pin || S.pin;
+  var key = box('localStorage', 'mvkey'); if (key) body.key = key;
   return fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', cache: 'no-store', signal: ctrl.signal })
     .then(function (r) { if (!r.ok) throw new Error('The sheet did not reply. Please try again.'); return r.json(); })
     .catch(function (e) {
@@ -589,6 +590,7 @@ function api(body, ms) {
 }
 function take(res) {
   S.feed = res; S.role = res.role; S.tabs = {};
+  if (res.key) box('localStorage', 'mvkey', res.key);
   res.tabs.forEach(function (t) { S.tabs[t.name] = wrap(t); });
   S.lastOk = Date.now(); S.lastErr = null;
 }
@@ -640,11 +642,11 @@ function renderLock(msg) {
   var ready = /^https:/.test(CONFIG.API_URL);
   app.innerHTML = '<div class="lock"><form class="lock-card" id="pf" autocomplete="off">' + brand() +
     '<h1>' + esc(CONFIG.event) + '</h1><p>' + esc(CONFIG.place) + '<br>' + esc(CONFIG.dates) + '</p>' +
-    (ready ? '<input class="pin-input" id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" aria-label="Team PIN">' +
+    (ready ? '<input class="pin-input" id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" aria-label="PIN">' +
       '<div><button class="btn btn-primary btn-block" id="pb" type="submit">Open</button></div>' :
       '<p style="margin-top:22px;font-weight:600;color:var(--ink)">This link is almost ready.<br>It will open once the sheet is connected.</p>') +
     '<div class="err" id="pe" role="alert">' + esc(msg || '') + '</div>' +
-    '<p style="margin-top:6px;font-size:12.5px">For the event team only. Please do not share outside the team.</p></form></div>';
+    '<p style="margin-top:6px;font-size:12.5px">Enter the PIN shared with you by the A9 Era team.</p></form></div>';
   if (!ready) return;
   el('pf').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -679,6 +681,8 @@ function live() {
   if (el('live')) el('live').outerHTML = liveHtml();
   var b = el('eb'); if (b) { b.classList.toggle('hidden', !S.lastErr); b.textContent = S.lastErr ? S.lastErr + ' You are seeing the last saved data.' : ''; }
 }
+function guest() { return S.role === 'guest'; }
+function label(n) { return n === 'Guests' ? 'Guests & Rooms' : !guest() ? n : n === 'Event Flow' ? 'Itinerary' : n === 'Event Team' ? 'Help Desk' : n; }
 function top(title, print) {
   return '<div class="topbar"><div class="wrap"><button class="icon-btn" data-go="" aria-label="Back to home">' + IC.back + '</button><h2>' + esc(title) + '</h2>' + liveHtml() +
     (print ? '<button class="icon-btn" id="pr" aria-label="Print or save as PDF">' + IC.print + '</button>' : '') + '</div></div>';
@@ -693,7 +697,7 @@ function nav(on) {
   document.body.classList.toggle('has-bnav', !!on);
   var n = el('bnav'); if (!on) { if (n) n.remove(); return; }
   if (!n) { n = document.createElement('nav'); n.id = 'bnav'; n.className = 'bnav'; document.body.appendChild(n); }
-  var items = [['', IC.home, 'Home'], ['Guests', IC.bed, 'Guests'], ['Event Flow', IC.flow, 'Event Flow'], ['F&B', IC.food, 'F&B'], ['Event Team', IC.team, 'Team']];
+  var items = guest() ? [['', IC.home, 'Home'], ['Event Flow', IC.flow, 'Itinerary'], ['Locations', IC.pin, 'Locations'], ['Event Team', IC.call, 'Help']] : [['', IC.home, 'Home'], ['Guests', IC.bed, 'Guests'], ['Event Flow', IC.flow, 'Event Flow'], ['F&B', IC.food, 'F&B'], ['Event Team', IC.team, 'Team']];
   n.innerHTML = items.filter(function (i) { return !i[0] || S.tabs[i[0]]; }).map(function (i) {
     return '<button data-go="' + esc(i[0]) + '"' + (S.view === (i[0] || 'home') ? ' class="on" aria-current="page"' : '') + '>' + i[1] + esc(i[2]) + '</button>'; }).join('');
   bindGo(n);
@@ -703,12 +707,13 @@ function route() {
   closeModal();
   var v = ''; try { v = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   var prev = S.view; S.view = v && S.tabs[v] ? v : 'home';
-  if (S.view === 'home') renderHome(); else if (S.view === 'Guests') renderGuests(); else renderTab(S.view);
+  if (S.view === 'home') (guest() ? renderGuestHome : renderHome)(); else if (S.view === 'Guests') renderGuests(); else renderTab(S.view);
   nav(true); live(); if (prev !== S.view) window.scrollTo(0, 0);
 }
 function redraw() {
   if (S.view === 'lock' || el('mbg')) return;
-  if (S.view === 'home') { if (document.activeElement === el('hq')) { results(); return; } renderHome(); }
+  if (S.view === 'home' && guest()) renderGuestHome();
+  else if (S.view === 'home') { if (document.activeElement === el('hq')) { results(); return; } renderHome(); }
   else if (!S.tabs[S.view]) { go(''); return; }
   else if (S.view === 'Guests') drawGuests(); else drawTab();
   live();
@@ -916,20 +921,25 @@ function flow() {
 function tf(v) { var f = S.f[v] || (S.f[v] = {}); ['q', 'g', 'st'].forEach(function (k) { f[k] = f[k] || ''; }); return f; }
 function renderTab(v) {
   var f = tf(v), t = S.tabs[v];
-  app.innerHTML = top(v, true) + '<div class="wrap"><div class="banner hidden" id="eb"></div><div class="controls"><label class="search">' + IC.search + '<input id="q" type="search" placeholder="Search" value="' + esc(f.q || '') + '" autocomplete="off"></label><div class="chips" id="c1"></div>' +
-    (t.ix.Status != null ? '<div class="row-ctl"><select id="st" aria-label="Status"></select></div>' : '') + '</div><div class="count" id="ct"></div><div id="list" style="padding-bottom:70px"></div></div>' + fab(ADD[v] || 'Add');
+  app.innerHTML = top(label(v), true) + '<div class="wrap"><div class="banner hidden" id="eb"></div><div class="controls"><label class="search">' + IC.search + '<input id="q" type="search" placeholder="Search" value="' + esc(f.q || '') + '" autocomplete="off"></label><div class="chips" id="c1"></div>' +
+    (t.ix.Status != null && !guest() ? '<div class="row-ctl"><select id="st" aria-label="Status"></select></div>' : '') + '</div><div class="count" id="ct"></div><div id="list" style="padding-bottom:70px"></div></div>' + fab(ADD[v] || 'Add');
   bindGo(); el('q').oninput = function () { f.q = el('q').value; drawTab(); };
   if (el('st')) el('st').onchange = function () { f.st = el('st').value; drawTab(); };
   el('pr').onclick = function () { printTab(v); }; bindFab(v); drawTab();
 }
+function byTime(t) {   // events in the order they happen, even if added later in the sheet
+  if (t.name !== 'Event Flow') return t.rows;
+  var at = function (r) { return when(t.get(r, 'Date'), t.get(r, 'Start Time')) || when(t.get(r, 'Date'), '11:59 PM') || 9e15; };
+  return t.rows.slice().sort(function (a, b) { return at(a) - at(b) || a.n - b.n; });
+}
 function tabRows(v) {
   var f = tf(v), t = S.tabs[v], gc = groupCol(t);
-  return t.rows.filter(function (r) { return (!f.g || t.get(r, gc) === f.g) && (!f.st || (f.st === '!done' ? kind(t.get(r, 'Status')) !== 'done' : t.get(r, 'Status') === f.st)) && hit(r.v.join(' '), f.q); });
+  return byTime(t).filter(function (r) { return (!f.g || t.get(r, gc) === f.g) && (!f.st || (f.st === '!done' ? kind(t.get(r, 'Status')) !== 'done' : t.get(r, 'Status') === f.st)) && hit(r.v.join(' '), f.q); });
 }
 function drawTab() {
   if (!el('list')) return;
   var v = S.view, t = S.tabs[v], f = tf(v), gc = groupCol(t), gs = [], sts = [];
-  t.rows.forEach(function (r) { var g = t.get(r, gc), s = t.get(r, 'Status'); if (g && gs.indexOf(g) < 0) gs.push(g); if (s && sts.indexOf(s) < 0) sts.push(s); });
+  byTime(t).forEach(function (r) { var g = t.get(r, gc), s = t.get(r, 'Status'); if (g && gs.indexOf(g) < 0) gs.push(g); if (s && sts.indexOf(s) < 0) sts.push(s); });
   if (f.g && gs.indexOf(f.g) < 0) f.g = ''; if (f.st && f.st !== '!done' && sts.indexOf(f.st) < 0) f.st = '';
   chips('c1', gs.length > 1 ? [['', 'All']].concat(gs.map(function (g) { return [g, short(g)]; })) : [], f.g, function (x) { f.g = x; drawTab(); });
   var st = el('st'); if (st && document.activeElement !== st) st.innerHTML = [['', 'Status: all'], ['!done', 'Not done yet']].concat(sts.map(function (s) { return [s, s]; })).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === (f.st || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
@@ -947,7 +957,7 @@ function tcard(t, r, gc, fl) {
   var time = ['Time', 'Start Time'].map(function (h) { if (t.get(r, h)) { used[h] = 1; return t.get(r, h); } return ''; }).filter(Boolean)[0] || '';
   if (time && t.get(r, 'End Time')) { time += ' to ' + t.get(r, 'End Time'); used['End Time'] = 1; }
   used.Time = used['Start Time'] = 1;
-  var s = t.get(r, 'Status'), hasS = t.ix.Status != null, k = kind(s), canS = ed && hasS && r.a.indexOf(t.ix.Status) < 0, sc = hasS ? t.cols[t.ix.Status] : null;
+  var s = t.get(r, 'Status'), hasS = t.ix.Status != null && !(guest() && kind(s) !== 'bad'), k = kind(s), canS = ed && hasS && r.a.indexOf(t.ix.Status) < 0, sc = hasS ? t.cols[t.ix.Status] : null;
   var h = '<article class="dcard' + (hasS ? ' k-' + k : '') + '"><div class="dcard-h"><div class="dct">' +
     (fl && fl.now.indexOf(r.n) >= 0 ? '<span class="badge">Happening now</span><br>' : fl && fl.next === r.n ? '<span class="badge next">Next</span><br>' : '') +
     (time ? '<span class="dtime">' + esc(time) + '</span>' : '') + '<b>' + esc(t.get(r, tc) || t.get(r, 'Name') || t.get(r, 'Role') || '(no name yet)') + '</b></div>' +
@@ -969,6 +979,19 @@ function tcard(t, r, gc, fl) {
   });
   return h + (grid ? '<div class="fgrid">' + grid + '</div>' : '') + (call ? '<div class="phones">' + call + '</div>' : '') + (links ? '<div class="links">' + links + '</div>' : '') + later +
     (ed ? '<div class="card-foot"><button class="editbtn" data-ed="' + r.n + '">' + IC.edit + 'Edit</button></div>' : '') + '</div></article>';
+}
+
+/* ---------- home for guests ---------- */
+function renderGuestHome() {
+  var t = S.tabs['Event Flow'], h = S.tabs['Event Team'], fl = flow(), order = [], by = {};
+  if (t) byTime(t).forEach(function (r) { var d = t.get(r, 'Date') || 'Programme'; if (!by[d]) { by[d] = []; order.push(d); } by[d].push(r); });
+  var help = h ? h.rows.map(function (r) { return phonesIn(h.get(r, 'Mobile')).map(function (p) { return '<div class="ph"><span class="nm">' + esc(h.get(r, 'Name') || 'Help desk') + '<br><span class="num">Hospitality help desk · ' + esc(p) + '</span></span>' + contactBtns(p, h.get(r, 'Name')) + '</div>'; }).join(''); }).join('') : '';
+  app.innerHTML = '<div class="wrap"><div class="hero"><div class="eyebrow">RADHE RADHE</div><h1>' + esc(CONFIG.event) + '</h1><p>' + esc(CONFIG.place) + '<br>' + esc(CONFIG.dates) + '</p><div class="banner hidden" id="eb"></div></div>' +
+    (help ? '<div class="phones" style="background:#fff;margin-top:16px">' + help + '</div>' : '') +
+    (S.tabs.Locations ? '<button class="btn btn-ghost" data-go="Locations" style="width:100%;margin-top:10px;min-height:48px">' + sm(IC.pin) + 'Hotel and temple locations</button>' : '') +
+    (order.length ? order.map(function (d) { return '<div class="day-h">' + esc(short(d)) + '</div><div class="dcards">' + by[d].map(function (r) { return tcard(t, r, 'Date', fl); }).join('') + '</div>'; }).join('') : '<div class="empty-state">The itinerary will show here soon.</div>') +
+    '<div class="home-foot" style="padding-top:20px"><button class="btn btn-ghost" id="lk">' + sm(IC.lock) + 'Lock</button></div></div>';
+  bindGo(); el('lk').onclick = function () { logout(''); }; live();
 }
 
 /* ---------- home ---------- */
@@ -995,7 +1018,7 @@ function renderHome() {
     '<div class="ov-acts"><button class="btn btn-ghost" id="cp">' + sm(IC.copy) + 'Copy update</button><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg()) + '">' + sm(IC.wa) + 'Send on WhatsApp</a></div></section>' +
     (at.length ? '<section class="attn"><h4>' + IC.warn + 'Needs attention</h4>' + at.map(function (a) { return '<button data-go="' + esc(a[2]) + '" data-f="' + esc(JSON.stringify(a[3])) + '"><b>' + a[0] + '</b>' + esc(a[1]) + '</button>'; }).join('') + '</section>' : '') +
     '<div class="tiles">' + T.map(tile).join('') + '</div>' +
-    (S.role === 'edit' ? '' : '<p class="help">To make changes, press Lock and enter the edit PIN.</p>') +
+    (S.role === 'edit' ? '' : '<p class="help">To make changes, press Lock and enter the admin PIN.</p>') +
     '<div class="home-foot"><button class="btn btn-ghost" id="rf">' + sm(IC.refresh) + 'Refresh</button>' + (S.role === 'edit' ? '<button class="btn btn-ghost" id="cn">' + sm(IC.edit) + 'Change name</button>' : '') + '<button class="btn btn-ghost" id="lk">' + sm(IC.lock) + 'Lock</button></div></div>';
   bindGo(); el('hq').oninput = function () { S.hq = el('hq').value; results(); }; results();
   el('rf').onclick = function () { el('rf').disabled = true; refresh().then(function () { toast(S.lastErr || 'Latest data loaded', !!S.lastErr); if (el('rf')) el('rf').disabled = false; }); };
@@ -1048,12 +1071,12 @@ function printTab(v) {
   var t = S.tabs[v], L = tabRows(v), gc = groupCol(t); if (!L.length) { toast('Nothing to print', true); return; }
   var C = t.cols.filter(function (c) { return c.name && c.name !== gc && !/link$/i.test(c.name) && (/status|notes/i.test(c.name) || L.some(function (r) { return t.get(r, c.name); })); });
   var by = {}, o = []; L.forEach(function (r) { var g = t.get(r, gc) || 'Other'; if (!by[g]) { by[g] = []; o.push(g); } by[g].push(C.map(function (c) { return c.type === 'check' ? yes(t.get(r, c.name)) : t.get(r, c.name); })); });
-  printTable(v, pl(L.length, 'entry', 'entries'), C.map(function (c) { return c.name.replace(/\s*\(auto\)/i, ''); }), o.map(function (g) { return [g, by[g]]; }), scale(C.map(function (c) { return LONG.test(c.name) ? 20 : /date|time|no\./i.test(c.name) ? 8 : 11; })));
+  printTable(label(v), pl(L.length, 'entry', 'entries'), C.map(function (c) { return c.name.replace(/\s*\(auto\)/i, ''); }), o.map(function (g) { return [g, by[g]]; }), scale(C.map(function (c) { return LONG.test(c.name) ? 20 : /date|time|no\./i.test(c.name) ? 8 : 11; })));
 }
 
 /* ---------- start ---------- */
 window.addEventListener('hashchange', function () { if (S.feed) route(); });
-setInterval(function () { if (S.pin && S.feed && !document.hidden && !el('mbg')) refresh(); }, CONFIG.REFRESH_SECONDS * 1000);
+setInterval(function () { if (S.pin && S.feed && !document.hidden && !el('mbg') && (!guest() || Date.now() - S.lastOk > 110000)) refresh(); }, CONFIG.REFRESH_SECONDS * 1000);
 setInterval(live, 10000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && S.pin && S.feed && Date.now() - S.lastOk > 15000) refresh(); });
 window.addEventListener('afterprint', function () { printRoot.innerHTML = ''; });
