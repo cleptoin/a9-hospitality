@@ -898,7 +898,9 @@ function titleCol(t) {
   for (i = 0; i < t.cols.length; i++) if (t.cols[i].name && t.cols[i].type === 'text' && !t.cols[i].auto) return t.cols[i].name;
   return t.cols[0].name;
 }
-function groupCol(t) { for (var i = 0; i < GROUPS.length; i++) if (t.ix[GROUPS[i]] != null) return GROUPS[i]; return ''; }
+function groupCol(t) {
+  if (guest() && t.name === 'Event Team' && t.ix['Shift / Area'] != null) return 'Shift / Area';
+  for (var i = 0; i < GROUPS.length; i++) if (t.ix[GROUPS[i]] != null) return GROUPS[i]; return ''; }
 function kind(s) {
   if (/^(done|confirmed|served|complete|completed|ready)$/i.test(s)) return 'done';
   if (/^(problem|cancelled|changed|delayed)$/i.test(s)) return 'bad';
@@ -985,9 +987,8 @@ function tcard(t, r, gc, fl) {
 function renderGuestHome() {
   var t = S.tabs['Event Flow'], h = S.tabs['Event Team'], fl = flow(), order = [], by = {};
   if (t) byTime(t).forEach(function (r) { var d = t.get(r, 'Date') || 'Programme'; if (!by[d]) { by[d] = []; order.push(d); } by[d].push(r); });
-  var help = h ? h.rows.map(function (r) { return phonesIn(h.get(r, 'Mobile')).map(function (p) { return '<div class="ph"><span class="nm">' + esc(h.get(r, 'Name') || 'Help desk') + '<br><span class="num">Hospitality help desk · ' + esc(p) + '</span></span>' + contactBtns(p, h.get(r, 'Name')) + '</div>'; }).join(''); }).join('') : '';
   app.innerHTML = '<div class="wrap"><div class="hero"><div class="eyebrow">RADHE RADHE</div><h1>' + esc(CONFIG.event) + '</h1><p>' + esc(CONFIG.place) + '<br>' + esc(CONFIG.dates) + '</p><div class="banner hidden" id="eb"></div></div>' +
-    (help ? '<div class="phones" style="background:#fff;margin-top:16px">' + help + '</div>' : '') +
+    (h && h.rows.length ? '<button class="btn btn-primary" data-go="Event Team" style="width:100%;margin-top:16px;min-height:50px">' + sm(IC.call) + 'Help desk for your hotel</button>' : '') +
     (S.tabs.Locations ? '<button class="btn btn-ghost" data-go="Locations" style="width:100%;margin-top:10px;min-height:48px">' + sm(IC.pin) + 'Hotel and temple locations</button>' : '') +
     (order.length ? order.map(function (d) { return '<div class="day-h">' + esc(short(d)) + '</div><div class="dcards">' + by[d].map(function (r) { return tcard(t, r, 'Date', fl); }).join('') + '</div>'; }).join('') : '<div class="empty-state">The itinerary will show here soon.</div>') +
     '<div class="home-foot" style="padding-top:20px"><button class="btn btn-ghost" id="lk">' + sm(IC.lock) + 'Lock</button></div></div>';
