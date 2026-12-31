@@ -574,7 +574,19 @@ function toast(msg, bad) {
 }
 
 /* ---------- talking to the sheet ---------- */
+// Reading is safe to repeat, so if many people open the link together it quietly tries again.
 function api(body, ms) {
+  if (body.action !== 'read') return apiOnce(body, ms);
+  var tries = 0;
+  function go1() {
+    return apiOnce(body, ms).then(function (r) { if (!r.ok && r.error === 'server' && tries < 3) throw new Error(r.message); return r; }).catch(function (e) {
+      if (++tries > 3 || navigator.onLine === false) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 800 * tries + Math.random() * 1500); }).then(go1);
+    });
+  }
+  return go1();
+}
+function apiOnce(body, ms) {
   if (!/^https:/.test(CONFIG.API_URL)) return Promise.reject(new Error('This link is not connected to the sheet yet.'));
   var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, ms || 30000);
   body.pin = body.pin || S.pin;
