@@ -623,7 +623,7 @@ function wrap(t) {
   return t;
 }
 // Each venue has its own tab in the sheet. The page joins them into one guest list and remembers each row's own tab.
-var NOROOM = 'Not assigned', NOROOM_TAB = 'No Room Yet';
+var NOROOM = 'Not assigned', NOROOM_TAB = 'No Room Yet', NOTCOMING = 'Not Coming';
 function isGuestTab(t) { return t.ix['Guest Names'] != null && t.ix['Checked In'] != null; }
 function mergeGuests() {
   var parts = S.feed.tabs.filter(function (t) { return isGuestTab(S.tabs[t.name]); }), rest = S.feed.tabs.filter(function (t) { return !isGuestTab(S.tabs[t.name]); });
@@ -855,7 +855,7 @@ function guests() {
 }
 function sum(l) { return l.reduce(function (a, x) { return a + x.pax; }, 0); }
 function counts() {
-  var G = guests().filter(function (x) { return x.names; }), hs = [], by = {};
+  var G = guests().filter(function (x) { return x.names && x.hotel !== NOTCOMING; }), hs = [], by = {};
   var room = G.filter(function (x) { return x.room; }), no = G.filter(function (x) { return !x.room; });
   room.forEach(function (x) { if (!by[x.hotel]) { by[x.hotel] = []; hs.push(x.hotel); } by[x.hotel].push(x); });
   return { all: G, room: room, no: no, inn: room.filter(function (x) { return x.inn; }), hotels: hs.map(function (h) { return { name: h, l: by[h], inn: by[h].filter(function (x) { return x.inn; }) }; }),
@@ -864,6 +864,7 @@ function counts() {
 }
 function gf() { var f = S.f.Guests || (S.f.Guests = {}); ['q', 'hotel', 'block', 'st'].forEach(function (k) { f[k] = f[k] || ''; }); return f; }
 function match(x, f) {
+  if (x.hotel === NOTCOMING && f.hotel !== NOTCOMING && !String(f.q || '').trim()) return false;
   if (f.hotel && x.hotel !== f.hotel) return false;
   if (f.block && x.block !== f.block) return false;
   var s = f.st || '';
@@ -928,9 +929,11 @@ function byN(t, k) { return t.rows.filter(function (r) { return r.k === Number(k
 function ticks(t) { return t.cols.filter(function (c) { return c.type === 'check' && !/^stay /i.test(c.name) && c.name !== 'Checked In' && c.name !== 'Call Done'; }).map(function (c) { return c.name; }); }
 function gcard(x) {
   var t = S.tabs.Guests, ed = S.role === 'edit', n = x.r.k;
-  var h = '<article class="card"><div class="card-head"><div class="room-no' + (x.room ? '' : ' none') + '"><b>' + esc(x.room || 'No room yet') + '</b>' + (x.room ? '<small>Room</small>' : '') + '</div><div class="card-title"><div class="fam' + (x.names ? '' : ' empty') + '">' + esc(x.names || 'Vacant') + '</div><div class="meta">' +
+  var h = '<article class="card"><div class="card-head"><div class="room-no' + (x.room ? '' : ' none') + '"><b>' + esc(x.room || (x.hotel === NOTCOMING ? 'Not coming' : 'No room yet')) + '</b>' + (x.room ? '<small>Room</small>' : '') + '</div><div class="card-title"><div class="fam' + (x.names ? '' : ' empty') + '">' + esc(x.names || 'Vacant') + '</div><div class="meta">' +
     esc([x.hotel === NOROOM ? '' : x.hotel, x.block, x.type, x.pax ? pl(x.pax, 'guest') : '', x.group].filter(Boolean).join(' · ')) + '</div></div></div><div class="card-body">';
-  if (x.names) {
+  if (x.names && x.hotel === NOTCOMING) {
+    var Q = people(x.contacts); if (Q.length) h += '<div class="phones">' + Q.map(function (p) { return '<div class="ph"><span class="nm">' + esc(p.name || 'Contact') + '<br><span class="num">' + esc(p.phone) + '</span></span>' + contactBtns(p.phone, p.name) + '</div>'; }).join('') + '</div>';
+  } else if (x.names) {
     var any = x.stay.some(function (d) { return d[1]; });
     h += '<div class="stay">' + (any ? 'Staying ' + x.stay.map(function (d) { return '<i class="' + (d[1] ? 'on' : '') + '">' + esc(d[0]) + '</i>'; }).join('') : '<span class="q">Stay dates not confirmed</span>') + '</div>';
     var P = people(x.contacts);
@@ -946,7 +949,7 @@ function gcard(x) {
     }
   }
   if (x.rem) h += '<div class="remarks">' + esc(x.rem) + '</div>';
-  if (ed) h += '<div class="card-foot"><button class="editbtn" data-ed="' + n + '">' + IC.edit + (x.room ? 'Edit details' : 'Give room / edit') + '</button></div>';
+  if (ed) h += '<div class="card-foot"><button class="editbtn" data-ed="' + n + '">' + IC.edit + (x.room || x.hotel === NOTCOMING ? 'Edit details' : 'Give room / edit') + '</button></div>';
   return h + '</div></article>';
 }
 function fab(t) { return S.role === 'edit' ? '<button class="fab" id="fab">' + IC.plus + esc(t) + '</button>' : ''; }
@@ -1098,13 +1101,13 @@ function venueTiles() {
   G.forEach(function (x) { if (!by[x.hotel]) { by[x.hotel] = []; hs.push(x.hotel); } if (x.names) by[x.hotel].push(x); });
   if (!hs.length) return '';
   return '<div class="day-h" style="margin-top:22px">Guests by venue</div><div class="tiles" style="margin-top:8px">' + hs.map(function (h) {
-    var l = by[h], inn = l.filter(function (x) { return x.inn; }).length, no = h === NOROOM;
-    return '<button class="tile" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: h, q: '', st: '', block: '' })) + '"><span class="ic">' + (no ? IC.warn : IC.bed) + '</span><span><b>' + esc(no ? 'No room yet' : h) + '</b><small>' + (no ? pl(sum(l), 'guest') : pl(l.length, 'family', 'families') + ' · ' + pl(sum(l), 'guest') + '<br>' + inn + ' checked in') + '</small>' + (no || !l.length ? '' : '<span class="dbar"><i style="width:' + Math.round(inn * 100 / l.length) + '%;background:var(--green)"></i></span>') + '</span></button>'; }).join('') + '</div>' +
+    var l = by[h], inn = l.filter(function (x) { return x.inn; }).length, no = h === NOROOM || h === NOTCOMING;
+    return '<button class="tile" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: h, q: '', st: '', block: '' })) + '"><span class="ic">' + (no ? IC.warn : IC.bed) + '</span><span><b>' + esc(h === NOROOM ? 'No room yet' : h === NOTCOMING ? 'Not coming' : h) + '</b><small>' + (no ? pl(sum(l), 'guest') : pl(l.length, 'family', 'families') + ' · ' + pl(sum(l), 'guest') + '<br>' + inn + ' checked in') + '</small>' + (no || !l.length ? '' : '<span class="dbar"><i style="width:' + Math.round(inn * 100 / l.length) + '%;background:var(--green)"></i></span>') + '</span></button>'; }).join('') + '</div>' +
     '<button class="btn btn-ghost" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: '', q: '', st: '', block: '' })) + '" style="width:100%;margin-top:-10px;min-height:48px">' + sm(IC.list) + 'See all guests together</button>';
 }
 function callsHtml() {
   var t = S.tabs.Guests; if (!t || t.ix['Call Done'] == null) return '';
-  var hs = [], by = {}; guests().forEach(function (x) { if (!x.names || x.hotel === NOROOM) return; if (!by[x.hotel]) { by[x.hotel] = [0, 0]; hs.push(x.hotel); } by[x.hotel][1]++; if (x.called) by[x.hotel][0]++; });
+  var hs = [], by = {}; guests().forEach(function (x) { if (!x.names || x.hotel === NOROOM || x.hotel === NOTCOMING) return; if (!by[x.hotel]) { by[x.hotel] = [0, 0]; hs.push(x.hotel); } by[x.hotel][1]++; if (x.called) by[x.hotel][0]++; });
   return '<section class="ov"><div class="ov-h"><b>Guest calls</b><small>Tap a hotel to see who is left</small></div><div class="ov-rows" style="margin-top:0">' + hs.map(function (h) { var c = by[h];
     return '<button class="ov-row" data-go="Guests" data-f="' + esc(JSON.stringify({ hotel: h, st: 'nocall', q: '', block: '' })) + '"><span class="nm">' + esc(h) + '</span><span class="v">' + c[0] + ' <em>of ' + c[1] + ' called</em></span><span class="mini"><i style="width:' + Math.round(c[0] * 100 / c[1]) + '%"></i></span></button>'; }).join('') + '</div></section>';
 }
