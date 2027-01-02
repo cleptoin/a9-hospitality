@@ -953,8 +953,8 @@ function fab(t) { return S.role === 'edit' ? '<button class="fab" id="fab">' + I
 function bindFab(tab) { if (el('fab')) el('fab').onclick = function () { openForm(tab, null); if (tab === 'Guests' && gf().hotel) { var i = S.tabs.Guests.ix.Hotel, x = el('fx' + i); if (x) x.value = gf().hotel; } }; }
 
 /* ---------- every other tab ---------- */
-var LOOK = { 'Event Flow': IC.flow, 'F&B': IC.food, 'Transport': IC.buggy, 'Room Requests': IC.bell, 'Department Tasks': IC.tasks, 'Material': IC.box, 'Locations': IC.pin, 'Event Team': IC.team, 'Hotel Staff': IC.guests, 'Vendors': IC.shop };
-var ADD = { 'Event Flow': 'Add event', 'F&B': 'Add meal', 'Transport': 'Add trip', 'Room Requests': 'Add request', 'Department Tasks': 'Add task', 'Material': 'Add item', 'Locations': 'Add place', 'Event Team': 'Add person', 'Hotel Staff': 'Add person', 'Vendors': 'Add vendor' };
+var LOOK = { 'Team Run Sheet': IC.list, 'Event Flow': IC.flow, 'F&B': IC.food, 'Transport': IC.buggy, 'Room Requests': IC.bell, 'Department Tasks': IC.tasks, 'Material': IC.box, 'Locations': IC.pin, 'Event Team': IC.team, 'Hotel Staff': IC.guests, 'Vendors': IC.shop };
+var ADD = { 'Team Run Sheet': 'Add step', 'Event Flow': 'Add event', 'F&B': 'Add meal', 'Transport': 'Add trip', 'Room Requests': 'Add request', 'Department Tasks': 'Add task', 'Material': 'Add item', 'Locations': 'Add place', 'Event Team': 'Add person', 'Hotel Staff': 'Add person', 'Vendors': 'Add vendor' };
 var EMPTY = { 'Event Flow': 'The event plan is not added yet. It will show here as soon as it is.', 'Hotel Staff': 'No hotel staff numbers added yet.', 'Room Requests': 'No room requests yet.' };
 var TITLES = ['Event', 'Meal', 'Task', 'Request', 'Item', 'Place', 'Guest Names', 'Name'];
 var GROUPS = ['Department', 'Hotel', 'Date', 'Service', 'Category', 'Type'];
@@ -978,8 +978,8 @@ function when(date, time) {
   if (!d || !t) return null; var m = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(d[2].toLowerCase()) / 3;
   return Date.UTC(+d[3], m, +d[1], +t[1] % 12 + (/p/i.test(t[3]) ? 12 : 0), +(t[2] || 0)) - 19800000;   // India time
 }
-function flow() {
-  var t = S.tabs['Event Flow'], out = { now: [], next: null }; if (!t) return out;
+function flow(name) {
+  var t = S.tabs[name || 'Event Flow'], out = { now: [], next: null }; if (!t) return out;
   var L = t.rows.map(function (r) { var a = when(t.get(r, 'Date'), t.get(r, 'Start Time')); return { r: r, a: a, b: when(t.get(r, 'Date'), t.get(r, 'End Time')) || (a ? a + 3600000 : null), s: t.get(r, 'Status') }; }).filter(function (x) { return x.a && !/cancel/i.test(x.s); });
   L.forEach(function (x) { if (x.b <= x.a) x.b += 86400000; });
   L.sort(function (x, y) { return x.a - y.a; });
@@ -1011,7 +1011,7 @@ function drawTab() {
   if (f.g && gs.indexOf(f.g) < 0) f.g = ''; if (f.st && f.st !== '!done' && sts.indexOf(f.st) < 0) f.st = '';
   chips('c1', gs.length > 1 ? [['', 'All']].concat(gs.map(function (g) { return [g, short(g)]; })) : [], f.g, function (x) { f.g = x; drawTab(); });
   var st = el('st'); if (st && document.activeElement !== st) st.innerHTML = [['', 'Status: all'], ['!done', 'Not done yet']].concat(sts.map(function (s) { return [s, s]; })).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === (f.st || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
-  var L = tabRows(v), fl = v === 'Event Flow' ? flow() : null;
+  var L = tabRows(v), fl = v === 'Event Flow' || v === 'Team Run Sheet' ? flow(v) : null;
   el('ct').textContent = t.rows.length ? pl(L.length, 'entry', 'entries') : '';
   if (!L.length) { el('list').innerHTML = '<div class="empty-state">' + esc(t.rows.length ? 'Nothing found. Clear the search or choose “All”.' : (EMPTY[v] || 'Nothing added yet.')) + '</div>'; return; }
   var order = [], by = {}; L.forEach(function (r) { var g = t.get(r, gc) || 'Other'; if (!by[g]) { by[g] = []; order.push(g); } by[g].push(r); });
@@ -1113,7 +1113,7 @@ function tile(x) {
   if (x.name === 'Guests') { var c = counts(); sub = pl(sum(c.all), 'guest') + ' in ' + pl(c.hotels.length, 'hotel'); }
   else if (t.ix.Status != null && n) { var d = t.rows.filter(function (r) { return kind(t.get(r, 'Status')) === 'done'; }).length; sub = d + ' of ' + n + ' done'; bar = '<span class="dbar"><i style="width:' + Math.round(d * 100 / n) + '%;background:var(--green)"></i></span>'; }
   else sub = n ? pl(n, 'entry', 'entries') : 'Nothing added yet';
-  if (x.name === 'Event Flow' && n) { var f = flow(), r = byN(t, f.now[0] || f.next); if (r) sub = (f.now.length ? 'Now: ' : 'Next: ') + t.get(r, 'Event'); }
+  if ((x.name === 'Event Flow' || x.name === 'Team Run Sheet') && n) { var f = flow(x.name), r = byN(t, f.now[0] || f.next); if (r) sub = (f.now.length ? 'Now: ' : 'Next: ') + t.get(r, titleCol(t)); }
   return '<button class="tile" data-go="' + esc(x.name) + '" data-f="' + esc(JSON.stringify({ q: '' })) + '"><span class="ic">' + (x.name === 'Guests' ? IC.bed : LOOK[x.name] || IC.list) + '</span><span><b>' + esc(x.name === 'Guests' ? 'Guests & Rooms' : x.name) + '</b><small>' + esc(sub) + '</small>' + bar + '</span></button>';
 }
 function results() {
